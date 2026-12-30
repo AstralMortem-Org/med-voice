@@ -1,0 +1,199 @@
+# MedVoice on AutoDeploy. On a plain server use docker-compose.yaml instead, see README.md.
+#
+# - Change med-voice.com below (3 places). DNS: A records for the domain and *.domain.
+# - Every new clinic also needs its address (clinic.med-voice.com) added in AutoDeploy: web > Domains.
+# - Secrets: `openssl rand -hex 32` for each, but LANGFUSE_PUBLIC_KEY starts with pk-lf- and
+#   LANGFUSE_SECRET_KEY with sk-lf-. KEEP COPIES of RESTIC_PASSWORD and DATA_ENCRYPTION_KEY elsewhere:
+#   without them backups and recordings cannot be opened.
+# - Applications without a `port` are internal on purpose: a port would give them a public address.
+
+services:
+  langfuse-db: postgres # only counters; the clinics' data is in the encrypted `database` below
+
+applications:
+  # The website; forwards /api and /media to the backend.
+  web:
+    build_context: gui
+    watch_paths: [gui/**]
+    start_command: exec caddy run --config /etc/caddy/Caddyfile.proxy
+    port: 80
+    health_path: /
+    memory_mb: 256
+    domains: [med-voice.com, admin.med-voice.com]
+
+  backend:
+    build_context: backend
+    watch_paths: [backend/**]
+    # The database may start at the same time. A migration that keeps failing ends the deployment.
+    start_command: |
+      until python -c "import socket; socket.create_connection(('database', 5432), 3)" 2>/dev/null; do sleep 2; done
+      for attempt in 1 2 3 4 5; do
+        python -m cli migrate && exec python -m cli runserver
+        sleep 5
+      done
+      exit 1
+    port: 8000
+    health_path: /api/health
+    health_timeout: 900
+    memory_mb: 6144
+    cpus: 4
+    strategy: recreate
+    volumes:
+      - { name: data, path: /data }
+    variables:
+      BASE_DOMAIN: med-voice.com
+      DATABASE_URL: postgresql+asyncpg://medvoice@database:5432/medvoice # the password is PGPASSWORD
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2
+      # Together as many as `cpus`: automatic values would count all processors of the server.
+      WHISPER_WORKERS: 2
+      WHISPER_THREADS: 2
+      LANGFUSE_URL: http://langfuse-web:3000
+      TZ: Europe/Kyiv
+      # Optional cloud speech recognition, see .env.example. Add CLOUD_ASR_API_KEY to the secrets.
+      # CLOUD_ASR_URL: https://api.openai.com/v1
+    secrets: [PGPASSWORD, DATA_ENCRYPTION_KEY, JWT_SECRET_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY]
+
+  # PostgreSQL with encryption on disk (pg_tde), which the shared PostgreSQL of AutoDeploy does not have.
+  database:
+    build_context: database
+    watch_paths: [database/**]
+    start_command: >-
+      export POSTGRES_PASSWORD="$PGPASSWORD";
+      exec /entrypoint.sh postgres -c shared_preload_libraries=pg_tde -c logging_collector=off
+    memory_mb: 1024
+    strategy: recreate
+    volumes:
+      - { name: database, path: /data/db }
+      - { name: keys, path: /keys }
+    variables:
+      POSTGRES_DB: medvoice
+      POSTGRES_USER: medvoice
+    secrets: [PGPASSWORD]
+
+  # Encrypted, consistent copies of the database. Recordings are in the `data` volume of the backend,
+  # which only AutoDeploy's own backup can reach; they are already encrypted there.
+  backup:
+    build_context: backup
+    watch_paths: [backup/**]
+    start_command: exec sleep infinity # the job does the work, and raises an alert when it fails
+    strategy: recreate
+    volumes:
+      - { name: backups, path: /backups }
+    jobs:
+      - name: backup
+        command: backup run
+        schedule: "0 1 * * *" # UTC
+    variables:
+      PGHOST: database
+      PGUSER: medvoice
+      PGDATABASE: medvoice
+      # This server's own disk. For S3: s3:https://s3.eu-central-1.amazonaws.com/bucket,
+      # and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the secrets.
+      RESTIC_REPOSITORY: /backups
+    secrets: [PGPASSWORD, RESTIC_PASSWORD]
+
+  # Writes the summaries. Downloads its model on the first start.
+  ollama:
+    image: ollama/ollama
+    start_command: |
+      ollama serve &
+      until ollama list >/dev/null 2>&1; do sleep 1; done
+      ollama pull "$OLLAMA_MODEL"
+      wait
+    memory_mb: 6144
+    cpus: 4
+    strategy: recreate
+    volumes:
+      - { name: models, path: /root/.ollama }
+    variables:
+      OLLAMA_MODEL: llama3.2 # the same as in the backend
+      OLLAMA_NUM_PARALLEL: 2
+
+  # Langfuse: requests and costs of every clinic for the admin panel, never what was said.
+  # Not needed? Delete the langfuse-* applications, langfuse-db and the LANGFUSE_* lines of the backend.
+  langfuse-web:
+    image: docker.langfuse.com/langfuse/langfuse:4
+    start_command: |
+      key="$LANGFUSE_INTERNAL_KEY"
+      export SALT="$key" ENCRYPTION_KEY="$key" NEXTAUTH_SECRET="$key" CLICKHOUSE_PASSWORD="$key" REDIS_AUTH="$key"
+      export LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY="$key"
+      export LANGFUSE_INIT_PROJECT_PUBLIC_KEY="$LANGFUSE_PUBLIC_KEY" LANGFUSE_INIT_PROJECT_SECRET_KEY="$LANGFUSE_SECRET_KEY"
+      export LANGFUSE_INIT_USER_PASSWORD="$LANGFUSE_ADMIN_PASSWORD"
+      until wget -qO /dev/null http://langfuse-clickhouse:8123/ping; do sleep 2; done
+      exec dumb-init -- ./web/entrypoint.sh node ./web/server.js
+    memory_mb: 1536
+    services: [langfuse-db]
+    variables: &langfuse
+      HOSTNAME: 0.0.0.0
+      NEXTAUTH_URL: http://localhost:3000
+      TELEMETRY_ENABLED: "false"
+      AUTH_DISABLE_SIGNUP: "true"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
+      CLICKHOUSE_URL: http://langfuse-clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-storage:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      REDIS_HOST: langfuse-redis
+      REDIS_PORT: 6379
+      LANGFUSE_INIT_ORG_ID: medvoice
+      LANGFUSE_INIT_ORG_NAME: MedVoice
+      LANGFUSE_INIT_PROJECT_ID: medvoice
+      LANGFUSE_INIT_PROJECT_NAME: MedVoice
+      LANGFUSE_INIT_USER_EMAIL: admin@langfuse.local
+      LANGFUSE_INIT_USER_NAME: Admin
+    secrets: [LANGFUSE_INTERNAL_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_ADMIN_PASSWORD]
+
+  langfuse-worker:
+    image: docker.langfuse.com/langfuse/langfuse-worker:4
+    start_command: |
+      key="$LANGFUSE_INTERNAL_KEY"
+      export SALT="$key" ENCRYPTION_KEY="$key" CLICKHOUSE_PASSWORD="$key" REDIS_AUTH="$key"
+      export LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY="$key"
+      until wget -qO /dev/null http://langfuse-clickhouse:8123/ping; do sleep 2; done
+      exec dumb-init -- ./worker/entrypoint.sh node worker/dist/index.js
+    memory_mb: 1536
+    services: [langfuse-db]
+    variables: *langfuse
+    secrets: [LANGFUSE_INTERNAL_KEY]
+
+  langfuse-clickhouse:
+    image: clickhouse/clickhouse-server:26.3.87.14
+    # AutoDeploy allows a container 512 threads; ClickHouse alone wants that many for one of its pools.
+    start_command: |
+      echo '<clickhouse><background_schedule_pool_size>32</background_schedule_pool_size></clickhouse>' \
+        > /etc/clickhouse-server/config.d/threads.xml
+      export CLICKHOUSE_PASSWORD="$LANGFUSE_INTERNAL_KEY"
+      exec /entrypoint.sh
+    memory_mb: 3072
+    strategy: recreate
+    volumes:
+      - { name: clickhouse, path: /var/lib/clickhouse }
+    variables:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+    secrets: [LANGFUSE_INTERNAL_KEY]
+
+  langfuse-storage:
+    image: cgr.dev/chainguard/minio
+    start_command: >-
+      export MINIO_ROOT_USER=minio MINIO_ROOT_PASSWORD="$LANGFUSE_INTERNAL_KEY";
+      mkdir -p /data/langfuse && exec minio server --address :9000 /data
+    strategy: recreate
+    volumes:
+      - { name: storage, path: /data }
+    secrets: [LANGFUSE_INTERNAL_KEY]
+
+  langfuse-redis:
+    image: redis:7
+    start_command: >-
+      exec docker-entrypoint.sh redis-server --requirepass "$LANGFUSE_INTERNAL_KEY" --maxmemory-policy noeviction
+    strategy: recreate
+    volumes:
+      - { name: redis, path: /data }
+    secrets: [LANGFUSE_INTERNAL_KEY]

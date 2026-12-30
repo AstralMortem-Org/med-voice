@@ -6,5 +6,5 @@ COPY . .
 RUN yarn generate
 
 FROM caddy:2-alpine
-COPY Caddyfile /etc/caddy/Caddyfile
+COPY Caddyfile Caddyfile.proxy site.caddy /etc/caddy/
 COPY --from=build /app/.output/public /srv

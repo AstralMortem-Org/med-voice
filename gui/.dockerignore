@@ -7,3 +7,5 @@
 !public
 !src
 !Caddyfile
+!Caddyfile.proxy
+!site.caddy
