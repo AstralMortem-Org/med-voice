@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+/* Inter covers Cyrillic, the Nuxt UI default font does not. */
+@theme static {
+  --font-sans: 'Inter', sans-serif;
+}
+
+/* The default shade is too light for white button text. */
+:root {
+  --ui-primary: var(--ui-color-primary-700);
+}
+.dark {
+  --ui-primary: var(--ui-color-primary-400);
+}
+
 @font-face {
     font-family: 'Roboto';
     src: url('./Roboto-Regular.ttf') format('truetype');
@@ -8,3 +21,23 @@
     font-style: normal;
   }
 
+.fc {
+  --fc-border-color: var(--ui-border);
+  --fc-today-bg-color: color-mix(in oklab, var(--ui-primary) 8%, transparent);
+  --fc-now-indicator-color: var(--ui-error);
+  --fc-event-bg-color: var(--ui-primary);
+  --fc-event-border-color: var(--ui-primary);
+  --fc-event-text-color: var(--ui-bg);
+  --fc-page-bg-color: var(--ui-bg);
+  --fc-button-bg-color: var(--ui-bg-elevated);
+  --fc-button-border-color: var(--ui-border);
+  --fc-button-text-color: var(--ui-text);
+  --fc-button-hover-bg-color: var(--ui-bg-accented);
+  --fc-button-hover-border-color: var(--ui-border-accented);
+  --fc-button-active-bg-color: var(--ui-bg-accented);
+  --fc-button-active-border-color: var(--ui-border-accented);
+}
+
+.fc .fc-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+.fc .fc-toolbar-title { font-size: 1.125rem; font-weight: 600; }
+.fc .fc-event { cursor: pointer; }

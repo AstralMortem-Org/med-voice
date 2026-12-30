@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { TableColumn, TableRow } from '@nuxt/ui'
-import type { Component, ConcreteComponent, PropType } from 'vue'
-import type { components, paths } from '#open-fetch-schemas/backend'
+import type { PropType } from 'vue'
+import type { paths } from '#open-fetch-schemas/backend'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Item = any
 
 const page = ref(1)
 const pageSize = ref(10)
-const total = ref(0)
-
 
 const props = defineProps({
     title: {
@@ -19,36 +19,40 @@ const props = defineProps({
         required: true
     },
     columns:{
-        type: Array<object>,
-        default: [{header:"#", accessorKey: "id"}]
+        type: Array as PropType<TableColumn<Item>[]>,
+        required: true
     },
     pageSizes: {
         type: Array<number>,
-        default: [5,10,15,25,50]
+        default: () => [10,25,50]
     },
     params: {
-        type: {} as PropType<object>,
-        default: {}
+        type: Object,
+        default: () => ({})
+    },
+    // The parent's @selected; rows look clickable only when it is set.
+    onSelected: {
+        type: Function as PropType<(item: Item) => void>,
+        default: undefined
     }
-    
 })
 
-
-const {data, error, status, refresh} = await useBackend(props.url, {
-    params: {
-        page: page,
-        size: pageSize,
-        ...props.params
-    },
-    
+const {data, error, status, refresh} = await useBackend(props.url as '/api/v1/patients/', {
+    query: computed(() => ({
+        ...props.params,
+        page: page.value,
+        size: pageSize.value
+    })),
     lazy: true,
     cache: 'no-store'
 })
 
+const total = computed(() => data.value?.total ?? 0)
 
-watch(data, ()=> {
-    page.value = data.value?.page || 1
-    total.value = data.value?.total || 1
+watch(pageSize, () => page.value = 1)
+watch(data, () => {
+    // The last row of the last page was deleted.
+    if(data.value?.pages && page.value > data.value.pages) page.value = data.value.pages
 })
 
 watch(error, () => {
@@ -57,39 +61,42 @@ watch(error, () => {
     }
 })
 
-const emit = defineEmits(["selected"])
-
-const onSelect = (row: TableRow<typeof data.value.items>, e?: Event) => {
-    emit('selected', row.original)
-}
-
+const onSelect = computed(() => props.onSelected && ((_: Event, row: TableRow<Item>) => props.onSelected!(row.original)))
 </script>
 
 <template>
-<UCard class="w-full" :ui="{body: 'overflow-y-scroll max-h-[70vh]'}">
+<UCard class="w-full" :ui="{body: 'p-0 sm:p-0 overflow-x-auto'}">
     <template #header>
         <slot name="header">
-            <div class="flex flex-row justify-between items-center">
-                <p>{{props.title}} ({{ total }})</p>
-                <slot name="headerButton" :refresh="refresh"/>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-semibold text-highlighted">{{props.title}}</h2>
+                    <UBadge :label="total" color="neutral" variant="subtle" size="sm"/>
+                </div>
+                <div class="flex items-center gap-2">
+                    <UTooltip text="Оновити">
+                        <UButton variant="ghost" color="neutral" icon="i-lucide-refresh-cw" aria-label="Оновити" @click="refresh()"/>
+                    </UTooltip>
+                    <slot name="headerButton" :refresh="refresh"/>
+                </div>
             </div>
         </slot>
     </template>
     <slot name="body">
-        <UTable :loading="status === 'pending'" :data="data?.items || []" :columns="props.columns as TableColumn<typeof data>[]" @select="onSelect">
-            <template v-for="(slotProps, name) in $slots" #[name]="slotProps">
+        <UTable :loading="status === 'pending'" :data="(data?.items as Item[]) || []" :columns="props.columns" :ui="{tr: onSelect ? 'cursor-pointer' : ''}" :on-select="onSelect">
+            <template v-for="(_, name) in $slots" #[name]="slotProps">
                 <slot :name="name" v-bind="slotProps || {}" :refresh="refresh"/>
+            </template>
+            <template #empty>
+                <UEmpty variant="naked" icon="i-lucide-inbox" title="Тут поки порожньо"/>
             </template>
         </UTable>
     </slot>
-    <template #footer>
+    <template v-if="total > props.pageSizes[0]!" #footer>
         <slot name="footer">
-            <div class="flex flex-row justify-between items-center">
-                <div class="flex flex-row justify-start items-center gap-2">
-                    <UButton variant="subtle" color="neutral" leading-icon="i-heroicons-arrow-path" @click="refresh"/>
-                    <USelectMenu v-model="pageSize" :items="props.pageSizes"/>
-                </div>
-                <UPagination v-model:page="page" :page-size="pageSize" :total="total"/>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <USelect v-model="pageSize" :items="props.pageSizes" aria-label="Рядків на сторінці"/>
+                <UPagination v-model:page="page" :items-per-page="pageSize" :total="total"/>
             </div>
         </slot>
     </template>

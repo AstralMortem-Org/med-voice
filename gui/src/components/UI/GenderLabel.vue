@@ -11,14 +11,10 @@ defineProps({
 <template>
     <UILabel label="Стать">
         <div class="flex items-center gap-2">
-            <UIcon :name="gender === 'male' ? 'mdi-gender-male' : 'mdi-gender-female'" :class="gender === 'male' ? 'text-blue-500' : 'text-pink-500'" />
+            <UIcon :name="gender === 'male' ? 'i-lucide-mars' : 'i-lucide-venus'" :class="gender === 'male' ? 'text-blue-500' : 'text-pink-500'" />
             <span>{{ gender === 'male' ? 'Чоловік' : 'Жінка' }}</span>
         </div>
         
     </UILabel>
     
 </template>
-
-<style scoped>
-
-</style>

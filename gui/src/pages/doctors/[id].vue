@@ -1,77 +1,72 @@
 <template>
-  <UTabs :items="tabs" class="w-full" variant="link">
+  <UTabs v-if="data" :items="tabs" class="w-full" variant="link">
     <template #info>
-      <div v-if="status === 'success'" class="flex flex-col gap-2">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <UCard :ui="{body: 'flex flex-col gap-2 relative'}">
-                    <div class="flex flex-row gap-2 items-center absolute bottom-2 right-2">
-                        <DoctorUpdate :doctor="removeFields(data, ['department', 'role','patients'])" @updated="refresh" />
-                        <DoctorDelete :doctor="data" @deleted="router.go(-1)"/> 
-                    </div>
-                    <div class="flex flex-row gap-4 flex-wrap">
-                        <UILabel label="Прізвище">{{ data?.last_name }}</UILabel>
-                        <UILabel label="Ім'я">{{ data?.first_name }}</UILabel>
-                        <UILabel label="По-батькові">{{ data?.middle_name }}</UILabel>
-                    </div>
-                    <UILabel label="Дата народження">{{ data?.birth_data }} ({{ getAge(data?.birth_data) }})</UILabel>
-                    <UIGenderLabel :gender="data?.gender" />
-                </UCard>
-                <UCard :ui="{body: 'flex flex-col gap-2'}">
-                    <UILabel label="Номер телефону">{{ data?.phone_number }}</UILabel>
-                    <UILabel label="Електронна пошта">{{ data?.email }}</UILabel>
-                    <UBadge v-if="data?.doctor_id === authStore.user.doctor_id" label="Мій профіль" class="w-fit" variant="subtle"/>
-                </UCard>
+      <UCard>
+        <template #header>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <UUser size="xl" :name="fullName(data)" :description="data.specialization" :avatar="{alt: `${data.last_name} ${data.first_name}`}"/>
+              <UBadge v-if="data.doctor_id === authStore.user.doctor_id" label="Мій профіль" variant="subtle"/>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <UCard :ui="{body: 'flex flex-col gap-2'}">
-                    <UILabel v-if="data?.department" label="Відділення">
-                        <DepartmentLink :department="data.department"/>
-                    </UILabel>
-                    <UILabel label="Спеціальність">{{ data?.specialization }}</UILabel>
-                </UCard>
-                <UCard :ui="{body: 'flex flex-col gap-2'}">
-                    <UILabel label="Роль">{{ data?.role.name }}</UILabel>
-                    <UILabel label="Дозволи">
-                        <div class="grid grid-cols-3 gap-2 py-2">
-                            <UBadge v-for="permission in data?.role.permissions" :key="permission.permission_id" variant="subtle" color="secondary">{{ permission.resource + ':' + permission.action }}</UBadge>
-                        </div>
-                    </UILabel>
-                </UCard>
+            <div class="flex items-center gap-1">
+              <DoctorUpdate :doctor="data" @updated="refresh()"/>
+              <DoctorDelete :doctor="data" @deleted="navigateTo('/doctors', {replace: true})"/>
             </div>
-        </div>
-        <div v-else-if="status === 'pending'" class="flex flex-col gap-2">
-            <div v-for="j in 2" :key="j" class="grid grid-cols-2 gap-2">
-                <USkeleton v-for="i in 2" :key="i" class="w-full h-20"/>
+          </div>
+        </template>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <UILabel label="Відділення">
+            <DepartmentLink v-if="data.department" :department="data.department"/>
+            <template v-else>—</template>
+          </UILabel>
+          <UILabel label="Дата народження">{{ formatDate(data.birth_data) }} ({{ getAge(data.birth_data) }})</UILabel>
+          <UILabel label="Телефон">{{ data.phone_number }}</UILabel>
+          <UILabel label="Email">{{ data.email }}</UILabel>
+          <UIGenderLabel :gender="data.gender"/>
+          <UILabel label="Роль">{{ data.role.name }}</UILabel>
+          <UILabel label="Дозволи" class="sm:col-span-2">
+            <div class="flex flex-wrap gap-1.5">
+              <UBadge v-for="permission in data.role.permissions" :key="permission.permission_id" variant="subtle" color="neutral" size="sm">{{ resourceLabel(permission.resource) }}: {{ actionLabel(permission.action).toLowerCase() }}</UBadge>
             </div>
+          </UILabel>
         </div>
-        <div v-else class="flex flex-col gap-2">
-            <p>Empty</p>
-        </div>
+      </UCard>
     </template>
     <template #patients>
-        <UCard class="w-full" :ui="{body: 'overflow-y-scroll max-h-[70vh]'}">
-            <template #header>
-                <div class="flex flex-row justify-between items-center">
-                    <p>Пацієнти ({{data?.patients.length || 0 }})</p>
-                    <PatientAdd/>
-                </div>
-            </template>
-            <UTable :loading="status === 'pending'" :data="data?.patients || []" :columns="patientColumns" @select="patientSelected"/>
-        </UCard>
+      <UCard :ui="{body: 'p-0 sm:p-0 overflow-x-auto'}">
+        <template #header>
+          <div class="flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="font-semibold text-highlighted">Пацієнти</h2>
+              <UBadge :label="data.patients.length" color="neutral" variant="subtle" size="sm"/>
+            </div>
+            <PatientAdd/>
+          </div>
+        </template>
+        <UTable :data="data.patients" :columns="patientColumns" :ui="{tr: 'cursor-pointer'}" @select="(_, row) => navigateTo('/patients/' + row.original.patient_id)">
+          <template #empty><UEmpty variant="naked" icon="i-lucide-users" title="Ще немає пацієнтів"/></template>
+        </UTable>
+      </UCard>
     </template>
     <template #medical_records>
-        <MedRecordTable :query="{doctor_id: data?.doctor_id}" :show-doctor="false"/>
+      <MedRecordTable :query="{doctor_id: data.doctor_id}" :show-doctor="false"/>
     </template>
   </UTabs>
+  <UISkeletonCard v-else-if="status === 'pending'"/>
+  <UEmpty v-else icon="i-lucide-user-x" title="Лікаря не знайдено"/>
 </template>
 
 <script lang="ts" setup>
 import type { components } from '#open-fetch-schemas/backend'
-import type { TableColumn, TableRow } from '@nuxt/ui'
+import type { TableColumn } from '@nuxt/ui'
 
-useBackButton().value = true
+definePageMeta({
+  layout: 'doctorlist',
+  title: 'Лікар',
+  resource: 'doctors'
+})
+
 const route = useRoute()
-const router = useRouter()
 const authStore = useAuthStore()
 
 const {data, status, refresh, error} = await useBackend('/api/v1/doctors/{doctor_id}', {
@@ -88,23 +83,27 @@ watch(error, () => {
   }
 })
 
-const tabs = ref([{
+const fullName = (person: {last_name: string, first_name: string, middle_name: string}) =>
+  `${person.last_name} ${person.first_name} ${person.middle_name}`
+
+const tabs = [{
     label: 'Інформація',
-    slot: 'info'
+    icon: 'i-lucide-user',
+    slot: 'info' as const
 },{
     label: 'Пацієнти',
-    slot: 'patients'
+    icon: 'i-lucide-users',
+    slot: 'patients' as const
 },{
     label: 'Мед. записи',
-    slot: 'medical_records'
-}])
+    icon: 'i-lucide-clipboard-list',
+    slot: 'medical_records' as const
+}]
 
 const patientColumns: TableColumn<components["schemas"]["PatientRead"]>[] = [{
     header: 'ПІБ',
     accessorKey: 'full_name',
-    cell: ({row}) => {
-        return `${row.original.last_name } ${row.original.first_name} ${row.original.middle_name}`
-    }
+    cell: ({row}) => fullName(row.original)
 },{
     header: 'Email',
     accessorKey: 'email'
@@ -112,19 +111,4 @@ const patientColumns: TableColumn<components["schemas"]["PatientRead"]>[] = [{
     header: 'Телефон',
     accessorKey: 'phone_number'
 }]
-
-const patientSelected = (row: TableRow<components["schemas"]["PatientRead"]>, e:any) => {
-    navigateTo('/patients/' + row.original.patient_id)
-}
-
-definePageMeta({
-    layout: 'doctorlist',
-    resource: 'doctors'
-})
-
-
 </script>
-
-<style>
-
-</style>

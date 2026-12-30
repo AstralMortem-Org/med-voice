@@ -17,12 +17,12 @@ const tabs = [{
   label: 'Усі записи',
   slot: 'all' as const
 }]
-useBackButton().value = false
+
+definePageMeta({
+  title: 'Медичні записи',
+  resource: 'medical_records'
+})
 const authStore = useAuthStore()
 
 
 </script>
-
-<style>
-
-</style>

@@ -1,14 +1,14 @@
 <template>
-  <ItemUpdateModal :title="'Оновити  запис за' + data" resource="medical_records" url="/api/v1/med-records/{record_id}" :path="{record_id: $props.record.record_id}" :item="$props.record" schema="MedRecordUpdate" @updated="updated">
+  <ItemUpdateModal :title="'Оновити запис за ' + data" resource="medical_records" url="/api/v1/med-records/{record_id}" :path="{record_id: $props.record.record_id}" :item="$props.record" schema="MedRecordUpdate" :required="['patient_id', 'department_id', 'examination_date']" @updated="updated">
     <template #form="{formState}">
-      <UFormField label="Пацієнт" name="patient_id">
+      <UFormField label="Пацієнт" required name="patient_id">
           <PatientPicker v-model="formState.patient_id" class="w-full"/>
       </UFormField>
-      <UFormField label="Відділення" name="department_id">
+      <UFormField label="Відділення" required name="department_id">
           <DepartmentPicker v-model="formState.department_id" class="w-full"/>
       </UFormField>
-      <UFormField label="Дата прийому" name="examination_date">
-          <UIDateTimePicker v-model="formState.examination_date" class="w-full"/>
+      <UFormField label="Дата прийому" required name="examination_date">
+          <UIDatePicker v-model="formState.examination_date" time/>
       </UFormField>
     </template>
   </ItemUpdateModal>
@@ -29,17 +29,6 @@ const props = defineProps({
   }
 })
 
-const data = computed(()=> new Date(props.record.examination_date).toLocaleString('uk-UA', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        }))
+const data = computed(() => formatDateTime(props.record.examination_date))
 
 </script>
-
-<style>
-
-</style>

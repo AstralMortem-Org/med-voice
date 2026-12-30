@@ -1,75 +1,68 @@
 <script setup lang="ts">
 import type { components } from '#open-fetch-schemas/backend'
 import type { TableColumn } from '@nuxt/ui'
+import { DoctorLink } from '#components'
 
+definePageMeta({
+  title: 'Відділення',
+  resource: "departments"
+})
 
 const route = useRoute()
-const router = useRouter()
 
 const {data, status, error, refresh} = await useBackend('/api/v1/departments/{department_id}',{
-    method: 'GET',
     path: {
         department_id: Number(route.params.id as string)
     },
+    cache: 'no-cache',
+    lazy: true
 })
 
 watch(error, ()=> {
     if(error.value){
-        backendError(error)
+        backendError(error.value)
     }
 })
 
 const columns: TableColumn<components["schemas"]["DoctorRead"]>[] = [{
-    header: 'ПІБ',
+    header: 'Лікар',
     accessorKey: 'full_name',
-    cell: ({row}) => {
-        return `${row.original.last_name } ${row.original.first_name} ${row.original.last_name}`
-    }
+    cell: ({row}) => h(DoctorLink, {doctor: row.original})
+},{
+    header: 'Спеціальність',
+    accessorKey: 'specialization'
 },{
     header: 'Email',
     accessorKey: 'email'
-}, {
-    header: 'Телефон',
-    accessorKey: 'phone_number'
 }]
-definePageMeta({
-  resourece: "departments"
-})
-
-useBackButton().value = true
-
 </script>
 
 <template>
-    <div  class="w-full h-full flex flex-col gap-2">
-        <UCard v-if="status === 'success'">
-            <div class="flex flex-col gap-2 relative">
-                <UILabel label="Назва">
-                    {{ data?.name }}
-                </UILabel>
-                <UILabel label="Контактний телефон">
-                    {{ data?.contact_phone || '-' }}
-                </UILabel>
-                <UILabel label="Опис">
-                    <p class="text-base font-normal">{{ data?.description }}</p>
-                </UILabel>
-
-                <div class="flex flex-row justify-end items-center gap-2">
-                    <DepartmentDelete :department="removeFields(data, ['doctors'])" @deleted="router.go(-1)"/>
-                    <DepartmentUpdate :department="removeFields(data, ['doctors'])" @updated="refresh"/>
+    <div v-if="data" class="flex flex-col gap-4">
+        <UCard>
+            <template #header>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-semibold text-highlighted">{{ data.name }}</h2>
+                    <div class="flex items-center gap-1">
+                        <DepartmentUpdate :department="data" @updated="refresh()"/>
+                        <DepartmentDelete :department="data" @deleted="navigateTo('/departments', {replace: true})"/>
+                    </div>
                 </div>
+            </template>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <UILabel label="Контактний телефон">{{ data.contact_phone || '—' }}</UILabel>
+                <UILabel label="Опис">{{ data.description || '—' }}</UILabel>
             </div>
         </UCard>
-        <UCard v-else>
-            <div class="flex flex-col gap-2">
-                <USkeleton v-for="i in 3" :key="i" class="w-full h-10"/>
-            </div>
+        <UCard :ui="{body: 'p-0 sm:p-0 overflow-x-auto'}">
+            <template #header>
+                <h2 class="font-semibold text-highlighted">Лікарі</h2>
+            </template>
+            <UTable :data="data.doctors" :columns="columns">
+                <template #empty><UEmpty variant="naked" icon="i-lucide-stethoscope" title="У відділенні ще немає лікарів"/></template>
+            </UTable>
         </UCard>
-        <UCard :ui="{body: 'overflow-y-scroll max-h-[50vh]'}">
-            <UILabel label="Лікарі" >
-                <UTable :data="data?.doctors || []" :loading="status === 'pending'" :columns="columns" class="w-full" />
-            </UILabel>
-        </UCard>
-        
     </div>
+    <UISkeletonCard v-else-if="status === 'pending'"/>
+    <UEmpty v-else icon="i-lucide-building-2" title="Відділення не знайдено"/>
 </template>

@@ -18,5 +18,5 @@ const items = ref([
 
 
 <template>
-    <USelectMenu v-model="model" :items="items" value-key="id" placeholder="Стать"  />
+    <USelectMenu v-model="model" :items="items" value-key="id" placeholder="Виберіть стать" :search-input="false" class="w-full"/>
 </template>

@@ -1,21 +1,15 @@
 <template>
-<div class="flex justify-center items-center h-full w-full">
-  <div class="flex flex-col gap-3 items-center justify-center p-2  border-neutral-700 rounded-lg">
-      <UIcon name="i-heroicons-user-circle" size="5rem"/>
-      <p class="text-2xl">Виберіть пацієнта або додайте нового</p>
-      <PatientAdd @added="navigateTo('/patients')"/>
-  </div>
-</div>
+  <UEmpty class="flex-1" variant="naked" icon="i-lucide-users" title="Виберіть пацієнта зі списку" description="або додайте нового">
+    <template #actions>
+      <PatientAdd/>
+    </template>
+  </UEmpty>
 </template>
 
 <script lang="ts" setup>
 definePageMeta({
   layout: 'patientlist',
+  title: 'Пацієнти',
   resource: 'patients'
 })
-useBackButton().value = false
 </script>
-
-<style>
-
-</style>

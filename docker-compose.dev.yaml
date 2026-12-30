@@ -1,0 +1,8 @@
+# Development: docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up database ollama
+services:
+  database:
+    ports:
+      - "127.0.0.1:5432:5432"
+  ollama:
+    ports:
+      - "127.0.0.1:11434:11434"

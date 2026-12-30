@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const authStore = useAuthStore()
-
+// `own` preselects the user's department; when editing someone else it would silently move them.
+const props = defineProps<{own?: boolean}>()
 const model = defineModel<number>()
 
-if(!model.value){
-    model.value = authStore.user?.department?.department_id
+if(props.own){
+    model.value ??= useAuthStore().user.department?.department_id
 }
 
 
@@ -30,6 +30,6 @@ watch(error, ()=>{
 
 
 <template>
-    <USelectMenu v-model="model" :items="data?.items" :loading="status === 'pending'" value-key="department_id" label-key="name" placeholder="Відділ" />
+    <USelectMenu v-model="model" :items="data?.items as {department_id: number, name: string}[]" :loading="status === 'pending'" value-key="department_id" label-key="name" placeholder="Виберіть відділення" class="w-full"/>
 
 </template>

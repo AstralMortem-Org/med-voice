@@ -1,40 +1,23 @@
-import { useMDNS } from "~/composables/useMDNS"
-import {useLocalStorage} from '@vueuse/core'
-
-function createBackend(mdns: Ref, localFetch: any){
-  const token = useLocalStorage('auth_token', '')
-  const options = {
-    baseURL: mdns.value,
-    headers: [["Authorization", `Bearer ${token.value}`]]
-  }
-  return createOpenFetch(options, localFetch)
-
-}
+import type { paths } from '#open-fetch-schemas/backend'
 
 export default defineNuxtPlugin({
   enforce: 'pre', // clients will be ready to use by other plugins, Pinia stores etc.
   async setup() {
-    const clients = useRuntimeConfig().public.openFetch
-    const localFetch = useRequestFetch()
-
-    const mdns = await useMDNS()
+    const {url, reconnect} = useClinic()
+    // The admin panel belongs to no clinic.
+    if(isPanel()) url.value = window.location.origin
+    else await reconnect()
+    const token = useAuthToken()
 
     return {
-      provide: Object.entries(clients).reduce((acc, [name, options]) => ({
-        ...acc,
-        [name]: name === 'backend'? createBackend(mdns, localFetch) : createOpenFetch(options, localFetch)
-
-        // or add the logging:
-
-        // [name]: createOpenFetch(localOptions => ({
-        //   ...options,
-        //   ...localOptions,
-        //   onRequest(ctx) {
-        //     console.log('My logging', ctx.request)
-        //     return localOptions?.onRequest?.(ctx)
-        //   }
-        // }), localFetch)
-      }), {})
+      provide: {
+        // Built per request: the token changes on login and the clinic may be chosen later.
+        backend: createOpenFetch<paths>(options => ({
+          ...options,
+          baseURL: url.value,
+          headers: {Authorization: `Bearer ${token.value}`}
+        }))
+      }
     }
   }
 })

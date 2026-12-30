@@ -1,4138 +1,4717 @@
 {
-    "openapi": "3.1.0",
-    "info": {
-    "title": "FastAPI",
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MedVoice",
     "version": "0.1.0"
-    },
-    "paths": {
-    "/api/v1/auth/forgot-password": {
-    "post": {
-    "tags": [
-    "auth"
-    ],
-    "summary": "Authcontroller.Forgot Password",
-    "operationId": "AuthController_forgot_password_api_v1_auth_forgot_password_post",
-    "requestBody": {
-    "content": {
-    "application/json": {
-    "schema": {
-    "type": "string",
-    "title": "Username"
-    }
-    }
-    },
-    "required": true
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+  },
+  "paths": {
+    "/api/v1/tenants/current": {
+      "get": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Current",
+        "operationId": "current_api_v1_tenants_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRead"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/auth/login": {
-    "post": {
-    "tags": [
-    "auth"
-    ],
-    "summary": "Authcontroller.Login",
-    "operationId": "AuthController_login_api_v1_auth_login_post",
-    "requestBody": {
-    "content": {
-    "application/x-www-form-urlencoded": {
-    "schema": {
-    "$ref": "#/components/schemas/Body_AuthController_login_api_v1_auth_login_post"
-    }
-    }
-    },
-    "required": true
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/LoginResponse"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/auth/logout": {
-    "post": {
-    "tags": [
-    "auth"
-    ],
-    "summary": "Authcontroller.Logout",
-    "operationId": "AuthController_logout_api_v1_auth_logout_post",
-    "responses": {
-    "204": {
-    "description": "Successful response"
-    }
-    },
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ]
-    }
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_api_v1_auth_login_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/auth/me": {
-    "get": {
-    "tags": [
-    "auth"
-    ],
-    "summary": "Authcontroller.Me",
-    "operationId": "AuthController_me_api_v1_auth_me_get",
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorDetailRead"
-    }
-    }
-    }
-    }
-    },
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ]
-    },
-    "patch": {
-    "tags": [
-    "auth"
-    ],
-    "summary": "Authcontroller.Update Me",
-    "operationId": "AuthController_update_me_api_v1_auth_me_patch",
-    "requestBody": {
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorUpdate"
-    }
-    }
-    },
-    "required": true
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    },
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ]
-    }
-    },
-    "/api/v1/patients/": {
-    "post": {
-    "tags": [
-    "patients"
-    ],
-    "summary": "Patientcontroller.Create Patient",
-    "operationId": "PatientController_create_patient_api_v1_patients__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PatientCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PatientDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "patients"
-    ],
-    "summary": "Patientcontroller.List Patients",
-    "operationId": "PatientController_list_patients_api_v1_patients__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_PatientRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/patients/{patient_id}": {
-    "delete": {
-    "tags": [
-    "patients"
-    ],
-    "summary": "Patientcontroller.Delete Patient",
-    "operationId": "PatientController_delete_patient_api_v1_patients__patient_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "patient_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    }
-    }
-    ],
-    "responses": {
-    "204": {
-    "description": "Successful response"
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "patients"
-    ],
-    "summary": "Patientcontroller.Get Patient",
-    "operationId": "PatientController_get_patient_api_v1_patients__patient_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "patient_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PatientDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "patch": {
-    "tags": [
-    "patients"
-    ],
-    "summary": "Patientcontroller.Patch Patient",
-    "operationId": "PatientController_patch_patient_api_v1_patients__patient_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "patient_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PatientUpdate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PatientDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/med-records/": {
-    "post": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Create Record",
-    "description": "Create a new medical record.",
-    "operationId": "MedRecordController_create_record_api_v1_med_records__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/MedRecordCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/MedRecordRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.List Records",
-    "operationId": "MedRecordController_list_records_api_v1_med_records__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    },
-    {
-    "name": "patient_id",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "uuid"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Patient Id"
-    }
-    },
-    {
-    "name": "doctor_id",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "uuid"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Doctor Id"
-    }
-    },
-    {
-    "name": "department_id",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Department Id"
-    }
-    },
-    {
-    "name": "examination_date",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "date-time"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Examination Date"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_MedRecordRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/med-records/{record_id}/transcriptions": {
-    "post": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Create Transcription",
-    "operationId": "MedRecordController_create_transcription_api_v1_med_records__record_id__transcriptions_post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/TranscriptionCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/TranscriptionRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.List Transcriptions",
-    "operationId": "MedRecordController_list_transcriptions_api_v1_med_records__record_id__transcriptions_get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    },
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_TranscriptionRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/med-records/{record_id}": {
-    "delete": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Delete Record",
-    "description": "Delete a medical record.",
-    "operationId": "MedRecordController_delete_record_api_v1_med_records__record_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Get Record",
-    "description": "Get a medical record by ID.",
-    "operationId": "MedRecordController_get_record_api_v1_med_records__record_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/MedRecordDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "patch": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Update Record",
-    "description": "Update a medical record.",
-    "operationId": "MedRecordController_update_record_api_v1_med_records__record_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/MedRecordUpdate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/MedRecordRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/med-records/{record_id}/transcriptions/{transcription_id}": {
-    "delete": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Delete Transcription",
-    "operationId": "MedRecordController_delete_transcription_api_v1_med_records__record_id__transcriptions__transcription_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    },
-    {
-    "name": "transcription_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Transcription Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "MedRecords"
-    ],
-    "summary": "Medrecordcontroller.Get Transcription",
-    "operationId": "MedRecordController_get_transcription_api_v1_med_records__record_id__transcriptions__transcription_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "record_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    }
-    },
-    {
-    "name": "transcription_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Transcription Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/TranscriptionDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorDetailRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Update Me",
+        "operationId": "update_me_api_v1_auth_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
     },
     "/api/v1/doctors/": {
-    "post": {
-    "tags": [
-    "Doctors"
-    ],
-    "summary": "Doctorcontroller.Create Doctor",
-    "operationId": "DoctorController_create_doctor_api_v1_doctors__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Doctors"
-    ],
-    "summary": "Doctorcontroller.List Doctors",
-    "operationId": "DoctorController_list_doctors_api_v1_doctors__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_DoctorRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+      "get": {
+        "tags": [
+          "Doctors"
+        ],
+        "summary": "List Doctors",
+        "operationId": "list_doctors_api_v1_doctors__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_DoctorRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Doctors"
+        ],
+        "summary": "Create Doctor",
+        "operationId": "create_doctor_api_v1_doctors__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/doctors/{doctor_id}": {
-    "delete": {
-    "tags": [
-    "Doctors"
-    ],
-    "summary": "Doctorcontroller.Delete Doctor",
-    "operationId": "DoctorController_delete_doctor_api_v1_doctors__doctor_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "doctor_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    }
-    }
-    ],
-    "responses": {
-    "204": {
-    "description": "Successful response"
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Doctors"
-    ],
-    "summary": "Doctorcontroller.Get Doctor",
-    "operationId": "DoctorController_get_doctor_api_v1_doctors__doctor_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "doctor_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "patch": {
-    "tags": [
-    "Doctors"
-    ],
-    "summary": "Doctorcontroller.Update Doctor",
-    "operationId": "DoctorController_update_doctor_api_v1_doctors__doctor_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "doctor_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorUpdate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DoctorDetailRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/roles/": {
-    "post": {
-    "tags": [
-    "Roles",
-    "RBAC"
-    ],
-    "summary": "Rolecontroller.Create Role",
-    "operationId": "RoleController_create_role_api_v1_roles__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/RoleCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/RoleRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Roles",
-    "RBAC"
-    ],
-    "summary": "Rolecontroller.List Roles",
-    "operationId": "RoleController_list_roles_api_v1_roles__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_RoleRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/roles/{role_id}": {
-    "delete": {
-    "tags": [
-    "Roles",
-    "RBAC"
-    ],
-    "summary": "Rolecontroller.Delete Role",
-    "operationId": "RoleController_delete_role_api_v1_roles__role_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "role_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Role Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Roles",
-    "RBAC"
-    ],
-    "summary": "Rolecontroller.Get Role",
-    "operationId": "RoleController_get_role_api_v1_roles__role_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "role_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Role Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/RoleRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "patch": {
-    "tags": [
-    "Roles",
-    "RBAC"
-    ],
-    "summary": "Rolecontroller.Patch Role",
-    "operationId": "RoleController_patch_role_api_v1_roles__role_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "role_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Role Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/RoleUpdate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/RoleRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/permissions/": {
-    "post": {
-    "tags": [
-    "Permissions",
-    "RBAC"
-    ],
-    "summary": "Permissioncontroller.Create Permission",
-    "operationId": "PermissionController_create_permission_api_v1_permissions__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PermissionCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PermissionRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Permissions",
-    "RBAC"
-    ],
-    "summary": "Permissioncontroller.List Permissions",
-    "operationId": "PermissionController_list_permissions_api_v1_permissions__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_PermissionRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
-    },
-    "/api/v1/permissions/{permission_id}": {
-    "delete": {
-    "tags": [
-    "Permissions",
-    "RBAC"
-    ],
-    "summary": "Permissioncontroller.Delete Permission",
-    "operationId": "PermissionController_delete_permission_api_v1_permissions__permission_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "permission_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Permission Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Permissions",
-    "RBAC"
-    ],
-    "summary": "Permissioncontroller.Get Permission",
-    "operationId": "PermissionController_get_permission_api_v1_permissions__permission_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "permission_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Permission Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PermissionRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "patch": {
-    "tags": [
-    "Permissions",
-    "RBAC"
-    ],
-    "summary": "Permissioncontroller.Patch Permission",
-    "operationId": "PermissionController_patch_permission_api_v1_permissions__permission_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "permission_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Permission Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PermissionUpdate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/PermissionRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+      "get": {
+        "tags": [
+          "Doctors"
+        ],
+        "summary": "Get Doctor",
+        "operationId": "get_doctor_api_v1_doctors__doctor_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Doctor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Doctors"
+        ],
+        "summary": "Update Doctor",
+        "operationId": "update_doctor_api_v1_doctors__doctor_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Doctor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Doctors"
+        ],
+        "summary": "Delete Doctor",
+        "operationId": "delete_doctor_api_v1_doctors__doctor_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Doctor Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/departments/": {
-    "post": {
-    "tags": [
-    "Departments"
-    ],
-    "summary": "Departmentcontroller.Create Department",
-    "operationId": "DepartmentController_create_department_api_v1_departments__post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DepartmentCreate"
-    }
-    }
-    }
-    },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DepartmentRead"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    },
-    "get": {
-    "tags": [
-    "Departments"
-    ],
-    "summary": "Departmentcontroller.List Departments",
-    "operationId": "DepartmentController_list_departments_api_v1_departments__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "page",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "minimum": 1,
-    "default": 1,
-    "title": "Page"
-    }
-    },
-    {
-    "name": "size",
-    "in": "query",
-    "required": false,
-    "schema": {
-    "type": "integer",
-    "maximum": 100,
-    "minimum": 1,
-    "default": 50,
-    "title": "Size"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/Page_DepartmentRead_"
-    }
-    }
-    }
-    },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+      "get": {
+        "tags": [
+          "Departments"
+        ],
+        "summary": "List Departments",
+        "operationId": "list_departments_api_v1_departments__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_DepartmentRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Departments"
+        ],
+        "summary": "Create Department",
+        "operationId": "create_department_api_v1_departments__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/departments/{department_id}": {
-    "delete": {
-    "tags": [
-    "Departments"
-    ],
-    "summary": "Departmentcontroller.Delete Department",
-    "operationId": "DepartmentController_delete_department_api_v1_departments__department_id__delete",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "department_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Department Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {}
-    }
-    }
+      "get": {
+        "tags": [
+          "Departments"
+        ],
+        "summary": "Get Department",
+        "operationId": "get_department_api_v1_departments__department_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Departments"
+        ],
+        "summary": "Update Department",
+        "operationId": "update_department_api_v1_departments__department_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Departments"
+        ],
+        "summary": "Delete Department",
+        "operationId": "delete_department_api_v1_departments__department_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
+    "/api/v1/roles/": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "List Roles",
+        "operationId": "list_roles_api_v1_roles__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_RoleRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Create Role",
+        "operationId": "create_role_api_v1_roles__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "get": {
-    "tags": [
-    "Departments"
-    ],
-    "summary": "Departmentcontroller.Get Department",
-    "operationId": "DepartmentController_get_department_api_v1_departments__department_id__get",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "department_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Department Id"
-    }
-    }
-    ],
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DepartmentDetailRead"
-    }
-    }
-    }
+    "/api/v1/roles/{role_id}": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Get Role",
+        "operationId": "get_role_api_v1_roles__role_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Update Role",
+        "operationId": "update_role_api_v1_roles__role_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "Delete Role",
+        "operationId": "delete_role_api_v1_roles__role_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
+    "/api/v1/permissions/": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "summary": "List Permissions",
+        "operationId": "list_permissions_api_v1_permissions__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_PermissionRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "patch": {
-    "tags": [
-    "Departments"
-    ],
-    "summary": "Departmentcontroller.Patch Department",
-    "operationId": "DepartmentController_patch_department_api_v1_departments__department_id__patch",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "department_id",
-    "in": "path",
-    "required": true,
-    "schema": {
-    "type": "integer",
-    "title": "Department Id"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DepartmentUpdate"
-    }
-    }
-    }
+    "/api/v1/patients/": {
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "List Patients",
+        "operationId": "list_patients_api_v1_patients__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_PatientRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Create Patient",
+        "operationId": "create_patient_api_v1_patients__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "responses": {
-    "200": {
-    "description": "Successful response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/DepartmentRead"
-    }
-    }
-    }
+    "/api/v1/patients/{patient_id}": {
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Get Patient",
+        "operationId": "get_patient_api_v1_patients__patient_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Update Patient",
+        "operationId": "update_patient_api_v1_patients__patient_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Delete Patient",
+        "operationId": "delete_patient_api_v1_patients__patient_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+    "/api/v1/med-records/": {
+      "get": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "List Records",
+        "operationId": "list_records_api_v1_med_records__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Doctor Id"
+            }
+          },
+          {
+            "name": "department_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "name": "examination_date__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Examination Date  Gte"
+            }
+          },
+          {
+            "name": "examination_date__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Examination Date  Lt"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_MedRecordRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Create Record",
+        "operationId": "create_record_api_v1_med_records__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedRecordCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedRecordRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/med-records/{record_id}": {
+      "get": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Get Record",
+        "operationId": "get_record_api_v1_med_records__record_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedRecordDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Update Record",
+        "operationId": "update_record_api_v1_med_records__record_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedRecordUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedRecordRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Delete Record",
+        "operationId": "delete_record_api_v1_med_records__record_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/med-records/{record_id}/transcriptions": {
+      "get": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "List Transcriptions",
+        "operationId": "list_transcriptions_api_v1_med_records__record_id__transcriptions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse_TranscriptionRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Create Transcription",
+        "operationId": "create_transcription_api_v1_med_records__record_id__transcriptions_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/med-records/{record_id}/transcriptions/{transcription_id}": {
+      "get": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Get Transcription",
+        "operationId": "get_transcription_api_v1_med_records__record_id__transcriptions__transcription_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "transcription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transcription Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Medical records"
+        ],
+        "summary": "Delete Transcription",
+        "operationId": "delete_transcription_api_v1_med_records__record_id__transcriptions__transcription_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          },
+          {
+            "name": "transcription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transcription Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/v1/files/upload": {
-    "post": {
-    "tags": [
-    "files"
-    ],
-    "summary": "Upload File",
-    "operationId": "upload_file_api_v1_files_upload_post",
-    "security": [
-    {
-    "OAuth2PasswordBearer": []
-    }
-    ],
-    "parameters": [
-    {
-    "name": "file_path",
-    "in": "query",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "title": "File Path"
-    }
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Upload File",
+        "operationId": "upload_file_api_v1_files_upload_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "file_path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Path"
+            }
+          },
+          {
+            "name": "file_name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_file_api_v1_files_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    {
-    "name": "file_name",
-    "in": "query",
-    "required": true,
-    "schema": {
-    "type": "string",
-    "title": "File Name"
-    }
-    }
-    ],
-    "requestBody": {
-    "required": true,
-    "content": {
-    "multipart/form-data": {
-    "schema": {
-    "$ref": "#/components/schemas/Body_upload_file_api_v1_files_upload_post"
-    }
-    }
-    }
+    "/api/v1/asr/": {
+      "get": {
+        "tags": [
+          "Speech"
+        ],
+        "summary": "Get Status",
+        "operationId": "get_status_api_v1_asr__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Speech"
+        ],
+        "summary": "Select Model",
+        "description": "Download the model if needed and use it for the whole clinic.",
+        "operationId": "select_model_api_v1_asr__put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsrSelect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
     },
-    "responses": {
-    "200": {
-    "description": "Successful Response",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/FileResponse"
-    }
-    }
-    }
+    "/api/v1/asr/models": {
+      "get": {
+        "tags": [
+          "Speech"
+        ],
+        "summary": "List Models",
+        "operationId": "list_models_api_v1_asr_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AsrModelRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Models Api V1 Asr Models Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
     },
-    "422": {
-    "description": "Validation Error",
-    "content": {
-    "application/json": {
-    "schema": {
-    "$ref": "#/components/schemas/HTTPValidationError"
-    }
-    }
-    }
-    }
-    }
-    }
+    "/api/v1/asr/summary": {
+      "post": {
+        "tags": [
+          "Speech"
+        ],
+        "summary": "Create Summary",
+        "operationId": "create_summary_api_v1_asr_summary_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/login": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Operator Login",
+        "operationId": "operator_login_api_v1_platform_login_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_operator_login_api_v1_platform_login_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/clinics/": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "List Clinics",
+        "operationId": "list_clinics_api_v1_platform_clinics__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClinicRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Clinics Api V1 Platform Clinics  Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Create Clinic",
+        "operationId": "create_clinic_api_v1_platform_clinics__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRegister"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/clinics/{tenant_id}": {
+      "patch": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Update Clinic",
+        "description": "A suspended clinic keeps its data, but nobody can log in or use it.",
+        "operationId": "update_clinic_api_v1_platform_clinics__tenant_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/clinics/{tenant_id}/admins": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Add Clinic Admin",
+        "operationId": "add_clinic_admin_api_v1_platform_clinics__tenant_id__admins_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantAdmin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/usage": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Get Usage Report",
+        "operationId": "get_usage_report_api_v1_platform_usage_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 366,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/clinics/{tenant_id}/asr/": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Get Clinic Model",
+        "operationId": "get_clinic_model_api_v1_platform_clinics__tenant_id__asr__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Select Clinic Model",
+        "operationId": "select_clinic_model_api_v1_platform_clinics__tenant_id__asr__put",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsrSelect"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/clinics/{tenant_id}/asr/models": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "List Clinic Models",
+        "operationId": "list_clinic_models_api_v1_platform_clinics__tenant_id__asr_models_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AsrModelRead"
+                  },
+                  "title": "Response List Clinic Models Api V1 Platform Clinics  Tenant Id  Asr Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/api/health": {
-    "get": {
-    "summary": "Get Status",
-    "operationId": "get_status_api_health_get",
-    "responses": {
-    "200": {
-    "description": "Successful Response",
-    "content": {
-    "application/json": {
-    "schema": {}
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
-    }
-    }
-    }
-    }
-    }
-    },
-    "components": {
+  },
+  "components": {
     "schemas": {
-    "Body_AuthController_login_api_v1_auth_login_post": {
-    "properties": {
-    "grant_type": {
-    "anyOf": [
-    {
-    "type": "string",
-    "pattern": "^password$"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Grant Type"
-    },
-    "username": {
-    "type": "string",
-    "title": "Username"
-    },
-    "password": {
-    "type": "string",
-    "title": "Password"
-    },
-    "scope": {
-    "type": "string",
-    "title": "Scope",
-    "default": ""
-    },
-    "client_id": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Client Id"
-    },
-    "client_secret": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Client Secret"
-    }
-    },
-    "type": "object",
-    "required": [
-    "username",
-    "password"
-    ],
-    "title": "Body_AuthController_login_api_v1_auth_login_post"
-    },
-    "Body_upload_file_api_v1_files_upload_post": {
-    "properties": {
-    "file": {
-    "type": "string",
-    "format": "binary",
-    "title": "File"
-    }
-    },
-    "type": "object",
-    "required": [
-    "file"
-    ],
-    "title": "Body_upload_file_api_v1_files_upload_post"
-    },
-    "DepartmentCreate": {
-    "properties": {
-    "name": {
-    "type": "string",
-    "title": "Name"
-    },
-    "description": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Description"
-    },
-    "contact_phone": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Contact Phone"
-    }
-    },
-    "type": "object",
-    "required": [
-    "name"
-    ],
-    "title": "DepartmentCreate"
-    },
-    "DepartmentDetailRead": {
-    "properties": {
-    "department_id": {
-    "type": "integer",
-    "title": "Department Id"
-    },
-    "name": {
-    "type": "string",
-    "title": "Name"
-    },
-    "description": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Description"
-    },
-    "contact_phone": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Contact Phone"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    },
-    "doctors": {
-    "items": {
-    "$ref": "#/components/schemas/DoctorRead"
-    },
-    "type": "array",
-    "title": "Doctors",
-    "default": []
-    }
-    },
-    "type": "object",
-    "required": [
-    "department_id",
-    "name",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "DepartmentDetailRead"
-    },
-    "DepartmentRead": {
-    "properties": {
-    "department_id": {
-    "type": "integer",
-    "title": "Department Id"
-    },
-    "name": {
-    "type": "string",
-    "title": "Name"
-    },
-    "description": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Description"
-    },
-    "contact_phone": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Contact Phone"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    }
-    },
-    "type": "object",
-    "required": [
-    "department_id",
-    "name",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "DepartmentRead"
-    },
-    "DepartmentUpdate": {
-    "properties": {
-    "name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Name"
-    },
-    "description": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Description"
-    },
-    "contact_phone": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Contact Phone"
-    }
-    },
-    "type": "object",
-    "title": "DepartmentUpdate"
-    },
-    "DoctorCreate": {
-    "properties": {
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "email": {
-    "type": "string",
-    "title": "Email"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "gender": {
-    "$ref": "#/components/schemas/Gender"
-    },
-    "specialization": {
-    "type": "string",
-    "title": "Specialization"
-    },
-    "department_id": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Department Id"
-    },
-    "role_id": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Role Id"
-    },
-    "password": {
-    "type": "string",
-    "title": "Password"
-    }
-    },
-    "type": "object",
-    "required": [
-    "first_name",
-    "last_name",
-    "middle_name",
-    "email",
-    "phone_number",
-    "birth_data",
-    "gender",
-    "specialization",
-    "password"
-    ],
-    "title": "DoctorCreate"
-    },
-    "DoctorDetailRead": {
-    "properties": {
-    "doctor_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    },
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "email": {
-    "type": "string",
-    "title": "Email"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "is_active": {
-    "type": "boolean",
-    "title": "Is Active"
-    },
-    "gender": {
-    "$ref": "#/components/schemas/Gender"
-    },
-    "specialization": {
-    "type": "string",
-    "title": "Specialization"
-    },
-    "department": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/DepartmentRead"
-    },
-    {
-    "type": "null"
-    }
-    ]
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    },
-    "role": {
-    "$ref": "#/components/schemas/RoleRead"
-    },
-    "patients": {
-    "items": {
-    "$ref": "#/components/schemas/PatientRead"
-    },
-    "type": "array",
-    "title": "Patients"
-    }
-    },
-    "type": "object",
-    "required": [
-    "doctor_id",
-    "first_name",
-    "last_name",
-    "middle_name",
-    "email",
-    "phone_number",
-    "birth_data",
-    "is_active",
-    "gender",
-    "specialization",
-    "created_at",
-    "updated_at",
-    "role",
-    "patients"
-    ],
-    "title": "DoctorDetailRead"
-    },
-    "DoctorRead": {
-    "properties": {
-    "doctor_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    },
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "email": {
-    "type": "string",
-    "title": "Email"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "is_active": {
-    "type": "boolean",
-    "title": "Is Active"
-    },
-    "gender": {
-    "$ref": "#/components/schemas/Gender"
-    },
-    "specialization": {
-    "type": "string",
-    "title": "Specialization"
-    },
-    "department": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/DepartmentRead"
-    },
-    {
-    "type": "null"
-    }
-    ]
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    }
-    },
-    "type": "object",
-    "required": [
-    "doctor_id",
-    "first_name",
-    "last_name",
-    "middle_name",
-    "email",
-    "phone_number",
-    "birth_data",
-    "is_active",
-    "gender",
-    "specialization",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "DoctorRead"
-    },
-    "DoctorUpdate": {
-    "properties": {
-    "first_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "First Name"
-    },
-    "last_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Middle Name"
-    },
-    "email": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Email"
-    },
-    "phone_number": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Phone Number"
-    },
-    "birth_data": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "date"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Birth Data"
-    },
-    "gender": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/Gender"
-    },
-    {
-    "type": "null"
-    }
-    ]
-    },
-    "specialization": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Specialization"
-    },
-    "department_id": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Department Id"
-    },
-    "role_id": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Role Id"
-    },
-    "password": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Password"
-    }
-    },
-    "type": "object",
-    "title": "DoctorUpdate"
-    },
-    "FileResponse": {
-    "properties": {
-    "file_path": {
-    "type": "string",
-    "title": "File Path"
-    },
-    "file_name": {
-    "type": "string",
-    "title": "File Name"
-    },
-    "duration": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Duration"
-    },
-    "size": {
-    "type": "integer",
-    "title": "Size"
-    }
-    },
-    "type": "object",
-    "required": [
-    "file_path",
-    "file_name",
-    "size"
-    ],
-    "title": "FileResponse"
-    },
-    "Gender": {
-    "type": "string",
-    "enum": [
-    "male",
-    "female"
-    ],
-    "title": "Gender"
-    },
-    "HTTPValidationError": {
-    "properties": {
-    "detail": {
-    "items": {
-    "$ref": "#/components/schemas/ValidationError"
-    },
-    "type": "array",
-    "title": "Detail"
-    }
-    },
-    "type": "object",
-    "title": "HTTPValidationError"
-    },
-    "LoginResponse": {
-    "properties": {
-    "access_token": {
-    "type": "string",
-    "title": "Access Token"
-    },
-    "token_type": {
-    "type": "string",
-    "title": "Token Type",
-    "default": "bearer"
-    }
-    },
-    "type": "object",
-    "required": [
-    "access_token"
-    ],
-    "title": "LoginResponse"
-    },
-    "MedRecordCreate": {
-    "properties": {
-    "patient_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    },
-    "doctor_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    },
-    "department_id": {
-    "type": "integer",
-    "title": "Department Id"
-    },
-    "examination_date": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Examination Date"
-    }
-    },
-    "type": "object",
-    "required": [
-    "patient_id",
-    "doctor_id",
-    "department_id",
-    "examination_date"
-    ],
-    "title": "MedRecordCreate"
-    },
-    "MedRecordDetailRead": {
-    "properties": {
-    "patient_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    },
-    "doctor_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    },
-    "department_id": {
-    "type": "integer",
-    "title": "Department Id"
-    },
-    "examination_date": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Examination Date"
-    },
-    "record_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    },
-    "patient": {
-    "$ref": "#/components/schemas/PatientRead"
-    },
-    "doctor": {
-    "$ref": "#/components/schemas/DoctorRead"
-    },
-    "department": {
-    "$ref": "#/components/schemas/DepartmentRead"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    },
-    "transcriptions": {
-    "items": {
-    "$ref": "#/components/schemas/TranscriptionRead"
-    },
-    "type": "array",
-    "title": "Transcriptions",
-    "default": []
-    }
-    },
-    "type": "object",
-    "required": [
-    "patient_id",
-    "doctor_id",
-    "department_id",
-    "examination_date",
-    "record_id",
-    "patient",
-    "doctor",
-    "department",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "MedRecordDetailRead"
-    },
-    "MedRecordRead": {
-    "properties": {
-    "patient_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    },
-    "doctor_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Doctor Id"
-    },
-    "department_id": {
-    "type": "integer",
-    "title": "Department Id"
-    },
-    "examination_date": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Examination Date"
-    },
-    "record_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    },
-    "patient": {
-    "$ref": "#/components/schemas/PatientRead"
-    },
-    "doctor": {
-    "$ref": "#/components/schemas/DoctorRead"
-    },
-    "department": {
-    "$ref": "#/components/schemas/DepartmentRead"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    }
-    },
-    "type": "object",
-    "required": [
-    "patient_id",
-    "doctor_id",
-    "department_id",
-    "examination_date",
-    "record_id",
-    "patient",
-    "doctor",
-    "department",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "MedRecordRead"
-    },
-    "MedRecordUpdate": {
-    "properties": {
-    "patient_id": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "uuid"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Patient Id"
-    },
-    "department_id": {
-    "anyOf": [
-    {
-    "type": "integer"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Department Id"
-    },
-    "examination_date": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "date-time"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Examination Date"
-    }
-    },
-    "type": "object",
-    "title": "MedRecordUpdate"
-    },
-    "Page_DepartmentRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/DepartmentRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[DepartmentRead]"
-    },
-    "Page_DoctorRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/DoctorRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[DoctorRead]"
-    },
-    "Page_MedRecordRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/MedRecordRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[MedRecordRead]"
-    },
-    "Page_PatientRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/PatientRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[PatientRead]"
-    },
-    "Page_PermissionRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/PermissionRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[PermissionRead]"
-    },
-    "Page_RoleRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/RoleRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[RoleRead]"
-    },
-    "Page_TranscriptionRead_": {
-    "properties": {
-    "items": {
-    "items": {
-    "$ref": "#/components/schemas/TranscriptionRead"
-    },
-    "type": "array",
-    "title": "Items"
-    },
-    "total": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Total"
-    },
-    "page": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Page"
-    },
-    "size": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 1
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Size"
-    },
-    "pages": {
-    "anyOf": [
-    {
-    "type": "integer",
-    "minimum": 0
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Pages"
-    }
-    },
-    "type": "object",
-    "required": [
-    "items",
-    "total",
-    "page",
-    "size"
-    ],
-    "title": "Page[TranscriptionRead]"
-    },
-    "PatientCreate": {
-    "properties": {
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "email": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Email"
-    },
-    "address": {
-    "type": "string",
-    "title": "Address"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "gender": {
-    "$ref": "#/components/schemas/Gender"
-    }
-    },
-    "type": "object",
-    "required": [
-    "first_name",
-    "last_name",
-    "middle_name",
-    "phone_number",
-    "address",
-    "birth_data",
-    "gender"
-    ],
-    "title": "PatientCreate"
-    },
-    "PatientDetailRead": {
-    "properties": {
-    "patient_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    },
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "email": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Email"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "is_active": {
-    "type": "boolean",
-    "title": "Is Active"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    },
-    "address": {
-    "type": "string",
-    "title": "Address"
-    },
-    "gender": {
-    "$ref": "#/components/schemas/Gender"
-    }
-    },
-    "type": "object",
-    "required": [
-    "patient_id",
-    "first_name",
-    "last_name",
-    "middle_name",
-    "phone_number",
-    "email",
-    "birth_data",
-    "is_active",
-    "created_at",
-    "updated_at",
-    "address",
-    "gender"
-    ],
-    "title": "PatientDetailRead"
-    },
-    "PatientRead": {
-    "properties": {
-    "patient_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Patient Id"
-    },
-    "first_name": {
-    "type": "string",
-    "title": "First Name"
-    },
-    "last_name": {
-    "type": "string",
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "type": "string",
-    "title": "Middle Name"
-    },
-    "phone_number": {
-    "type": "string",
-    "title": "Phone Number"
-    },
-    "email": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Email"
-    },
-    "birth_data": {
-    "type": "string",
-    "format": "date",
-    "title": "Birth Data"
-    },
-    "is_active": {
-    "type": "boolean",
-    "title": "Is Active"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    }
-    },
-    "type": "object",
-    "required": [
-    "patient_id",
-    "first_name",
-    "last_name",
-    "middle_name",
-    "phone_number",
-    "email",
-    "birth_data",
-    "is_active",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "PatientRead"
-    },
-    "PatientUpdate": {
-    "properties": {
-    "first_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "First Name"
-    },
-    "last_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Last Name"
-    },
-    "middle_name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Middle Name"
-    },
-    "phone_number": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Phone Number"
-    },
-    "email": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Email"
-    },
-    "address": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Address"
-    },
-    "birth_data": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "date"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Birth Data"
-    },
-    "gender": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/Gender"
-    },
-    {
-    "type": "null"
-    }
-    ]
-    }
-    },
-    "type": "object",
-    "title": "PatientUpdate"
-    },
-    "PermissionAction": {
-    "type": "string",
-    "enum": [
-    "create",
-    "retrieve",
-    "update",
-    "delete"
-    ],
-    "title": "PermissionAction"
-    },
-    "PermissionCreate": {
-    "properties": {
-    "resource": {
-    "type": "string",
-    "title": "Resource"
-    },
-    "action": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/PermissionAction"
-    },
-    {
-    "type": "string"
-    }
-    ],
-    "title": "Action"
-    }
-    },
-    "type": "object",
-    "required": [
-    "resource",
-    "action"
-    ],
-    "title": "PermissionCreate"
-    },
-    "PermissionRead": {
-    "properties": {
-    "permission_id": {
-    "type": "integer",
-    "title": "Permission Id"
-    },
-    "resource": {
-    "type": "string",
-    "title": "Resource"
-    },
-    "action": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/PermissionAction"
-    },
-    {
-    "type": "string"
-    }
-    ],
-    "title": "Action"
-    }
-    },
-    "type": "object",
-    "required": [
-    "permission_id",
-    "resource",
-    "action"
-    ],
-    "title": "PermissionRead"
-    },
-    "PermissionUpdate": {
-    "properties": {
-    "resource": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Resource"
-    },
-    "action": {
-    "anyOf": [
-    {
-    "$ref": "#/components/schemas/PermissionAction"
-    },
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Action"
-    }
-    },
-    "type": "object",
-    "title": "PermissionUpdate"
-    },
-    "RoleCreate": {
-    "properties": {
-    "name": {
-    "type": "string",
-    "title": "Name"
-    },
-    "permissions": {
-    "anyOf": [
-    {
-    "items": {
-    "$ref": "#/components/schemas/PermissionCreate"
-    },
-    "type": "array"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Permissions"
-    }
-    },
-    "type": "object",
-    "required": [
-    "name"
-    ],
-    "title": "RoleCreate"
-    },
-    "RoleRead": {
-    "properties": {
-    "role_id": {
-    "type": "integer",
-    "title": "Role Id"
-    },
-    "name": {
-    "type": "string",
-    "title": "Name"
-    },
-    "permissions": {
-    "items": {
-    "$ref": "#/components/schemas/PermissionRead"
-    },
-    "type": "array",
-    "title": "Permissions",
-    "default": []
-    }
-    },
-    "type": "object",
-    "required": [
-    "role_id",
-    "name"
-    ],
-    "title": "RoleRead"
-    },
-    "RoleUpdate": {
-    "properties": {
-    "name": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Name"
-    }
-    },
-    "type": "object",
-    "title": "RoleUpdate"
-    },
-    "TranscriptionCreate": {
-    "properties": {
-    "record_id": {
-    "anyOf": [
-    {
-    "type": "string",
-    "format": "uuid"
-    },
-    {
-    "type": "null"
-    }
-    ],
-    "title": "Record Id"
-    },
-    "audio_url": {
-    "type": "string",
-    "title": "Audio Url"
-    },
-    "audio_duration": {
-    "type": "integer",
-    "title": "Audio Duration",
-    "default": 0
-    },
-    "transcription_text": {
-    "type": "string",
-    "title": "Transcription Text"
-    },
-    "is_processed": {
-    "type": "boolean",
-    "title": "Is Processed",
-    "default": false
-    },
-    "asr_model": {
-    "type": "string",
-    "title": "Asr Model",
-    "default": "whisper"
-    },
-    "asr_config": {
-    "additionalProperties": true,
-    "type": "object",
-    "title": "Asr Config",
-    "default": {}
-    },
-    "language": {
-    "type": "string",
-    "title": "Language",
-    "default": "uk"
-    }
-    },
-    "type": "object",
-    "required": [
-    "audio_url",
-    "transcription_text"
-    ],
-    "title": "TranscriptionCreate"
-    },
-    "TranscriptionDetailRead": {
-    "properties": {
-    "record_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    },
-    "transcription_id": {
-    "type": "integer",
-    "title": "Transcription Id"
-    },
-    "audio_url": {
-    "type": "string",
-    "title": "Audio Url"
-    },
-    "audio_duration": {
-    "type": "integer",
-    "title": "Audio Duration"
-    },
-    "transcription_text": {
-    "type": "string",
-    "title": "Transcription Text"
-    },
-    "is_processed": {
-    "type": "boolean",
-    "title": "Is Processed"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    },
-    "asr_model": {
-    "type": "string",
-    "title": "Asr Model"
-    },
-    "asr_config": {
-    "additionalProperties": true,
-    "type": "object",
-    "title": "Asr Config"
-    },
-    "language": {
-    "type": "string",
-    "title": "Language"
-    }
-    },
-    "type": "object",
-    "required": [
-    "record_id",
-    "transcription_id",
-    "audio_url",
-    "audio_duration",
-    "transcription_text",
-    "is_processed",
-    "created_at",
-    "updated_at",
-    "asr_model",
-    "asr_config",
-    "language"
-    ],
-    "title": "TranscriptionDetailRead"
-    },
-    "TranscriptionRead": {
-    "properties": {
-    "record_id": {
-    "type": "string",
-    "format": "uuid",
-    "title": "Record Id"
-    },
-    "transcription_id": {
-    "type": "integer",
-    "title": "Transcription Id"
-    },
-    "audio_url": {
-    "type": "string",
-    "title": "Audio Url"
-    },
-    "audio_duration": {
-    "type": "integer",
-    "title": "Audio Duration"
-    },
-    "transcription_text": {
-    "type": "string",
-    "title": "Transcription Text"
-    },
-    "is_processed": {
-    "type": "boolean",
-    "title": "Is Processed"
-    },
-    "created_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Created At"
-    },
-    "updated_at": {
-    "type": "string",
-    "format": "date-time",
-    "title": "Updated At"
-    }
-    },
-    "type": "object",
-    "required": [
-    "record_id",
-    "transcription_id",
-    "audio_url",
-    "audio_duration",
-    "transcription_text",
-    "is_processed",
-    "created_at",
-    "updated_at"
-    ],
-    "title": "TranscriptionRead"
-    },
-    "ValidationError": {
-    "properties": {
-    "loc": {
-    "items": {
-    "anyOf": [
-    {
-    "type": "string"
-    },
-    {
-    "type": "integer"
-    }
-    ]
-    },
-    "type": "array",
-    "title": "Location"
-    },
-    "msg": {
-    "type": "string",
-    "title": "Message"
-    },
-    "type": {
-    "type": "string",
-    "title": "Error Type"
-    }
-    },
-    "type": "object",
-    "required": [
-    "loc",
-    "msg",
-    "type"
-    ],
-    "title": "ValidationError"
-    }
+      "AsrModelRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "is_downloaded": {
+            "type": "boolean",
+            "title": "Is Downloaded"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "description",
+          "size",
+          "is_downloaded"
+        ],
+        "title": "AsrModelRead"
+      },
+      "AsrSelect": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "AsrSelect"
+      },
+      "AsrStatus": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "is_cloud": {
+            "type": "boolean",
+            "title": "Is Cloud"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "pending",
+          "error",
+          "is_cloud"
+        ],
+        "title": "AsrStatus"
+      },
+      "Body_login_api_v1_auth_login_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_api_v1_auth_login_post"
+      },
+      "Body_operator_login_api_v1_platform_login_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_operator_login_api_v1_platform_login_post"
+      },
+      "Body_upload_file_api_v1_files_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_file_api_v1_files_upload_post"
+      },
+      "ClinicRead": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "asr_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asr Model"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/StatisticsRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "tenant_id",
+          "asr_model",
+          "is_active",
+          "statistics"
+        ],
+        "title": "ClinicRead"
+      },
+      "ClinicUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "title": "ClinicUpdate"
+      },
+      "DepartmentCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "DepartmentCreate"
+      },
+      "DepartmentDetailRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "department_id": {
+            "type": "integer",
+            "title": "Department Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorRead"
+            },
+            "type": "array",
+            "title": "Doctors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "department_id",
+          "created_at",
+          "updated_at",
+          "doctors"
+        ],
+        "title": "DepartmentDetailRead"
+      },
+      "DepartmentRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "department_id": {
+            "type": "integer",
+            "title": "Department Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "department_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DepartmentRead"
+      },
+      "DepartmentUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          }
+        },
+        "type": "object",
+        "title": "DepartmentUpdate"
+      },
+      "DoctorCreate": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "specialization": {
+            "type": "string",
+            "title": "Specialization"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "middle_name",
+          "email",
+          "phone_number",
+          "birth_data",
+          "gender",
+          "specialization",
+          "password"
+        ],
+        "title": "DoctorCreate"
+      },
+      "DoctorDetailRead": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "specialization": {
+            "type": "string",
+            "title": "Specialization"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleRead"
+          },
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/PatientRead"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "first_name",
+          "last_name",
+          "middle_name",
+          "email",
+          "phone_number",
+          "birth_data",
+          "is_active",
+          "gender",
+          "specialization",
+          "department",
+          "created_at",
+          "updated_at",
+          "role",
+          "patients"
+        ],
+        "title": "DoctorDetailRead"
+      },
+      "DoctorRead": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "specialization": {
+            "type": "string",
+            "title": "Specialization"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "first_name",
+          "last_name",
+          "middle_name",
+          "email",
+          "phone_number",
+          "birth_data",
+          "is_active",
+          "gender",
+          "specialization",
+          "department",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DoctorRead"
+      },
+      "DoctorUpdate": {
+        "properties": {
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middle Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "birth_data": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Data"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "specialization": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialization"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "title": "DoctorUpdate"
+      },
+      "FileResponse": {
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "title": "File Path"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_path",
+          "file_name",
+          "size"
+        ],
+        "title": "FileResponse"
+      },
+      "Gender": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female"
+        ],
+        "title": "Gender"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoginResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "LoginResponse"
+      },
+      "MedRecordCreate": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "department_id": {
+            "type": "integer",
+            "title": "Department Id"
+          },
+          "examination_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Examination Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "doctor_id",
+          "department_id",
+          "examination_date"
+        ],
+        "title": "MedRecordCreate"
+      },
+      "MedRecordDetailRead": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "department_id": {
+            "type": "integer",
+            "title": "Department Id"
+          },
+          "examination_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Examination Date"
+          },
+          "record_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Record Id"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientRead"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/DoctorRead"
+          },
+          "department": {
+            "$ref": "#/components/schemas/DepartmentRead"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "transcriptions": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptionRead"
+            },
+            "type": "array",
+            "title": "Transcriptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "doctor_id",
+          "department_id",
+          "examination_date",
+          "record_id",
+          "patient",
+          "doctor",
+          "department",
+          "created_at",
+          "updated_at",
+          "transcriptions"
+        ],
+        "title": "MedRecordDetailRead"
+      },
+      "MedRecordRead": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Doctor Id"
+          },
+          "department_id": {
+            "type": "integer",
+            "title": "Department Id"
+          },
+          "examination_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Examination Date"
+          },
+          "record_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Record Id"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientRead"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/DoctorRead"
+          },
+          "department": {
+            "$ref": "#/components/schemas/DepartmentRead"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "doctor_id",
+          "department_id",
+          "examination_date",
+          "record_id",
+          "patient",
+          "doctor",
+          "department",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MedRecordRead"
+      },
+      "MedRecordUpdate": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "examination_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examination Date"
+          }
+        },
+        "type": "object",
+        "title": "MedRecordUpdate"
+      },
+      "PageResponse_DepartmentRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[DepartmentRead]"
+      },
+      "PageResponse_DoctorRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[DoctorRead]"
+      },
+      "PageResponse_MedRecordRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MedRecordRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[MedRecordRead]"
+      },
+      "PageResponse_PatientRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PatientRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[PatientRead]"
+      },
+      "PageResponse_PermissionRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[PermissionRead]"
+      },
+      "PageResponse_RoleRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoleRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[RoleRead]"
+      },
+      "PageResponse_TranscriptionRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptionRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size",
+          "pages"
+        ],
+        "title": "PageResponse[TranscriptionRead]"
+      },
+      "PatientCreate": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "middle_name",
+          "phone_number",
+          "address",
+          "birth_data",
+          "gender"
+        ],
+        "title": "PatientCreate"
+      },
+      "PatientDetailRead": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "first_name",
+          "last_name",
+          "middle_name",
+          "phone_number",
+          "email",
+          "birth_data",
+          "is_active",
+          "created_at",
+          "updated_at",
+          "address",
+          "gender"
+        ],
+        "title": "PatientDetailRead"
+      },
+      "PatientRead": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "title": "Middle Name"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "first_name",
+          "last_name",
+          "middle_name",
+          "phone_number",
+          "email",
+          "birth_data",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PatientRead"
+      },
+      "PatientUpdate": {
+        "properties": {
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Middle Name"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "birth_data": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Data"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "PatientUpdate"
+      },
+      "PermissionRead": {
+        "properties": {
+          "permission_id": {
+            "type": "integer",
+            "title": "Permission Id"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "permission_id",
+          "resource",
+          "action"
+        ],
+        "title": "PermissionRead"
+      },
+      "RoleCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "permission_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Permission Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "RoleCreate"
+      },
+      "RoleRead": {
+        "properties": {
+          "role_id": {
+            "type": "integer",
+            "title": "Role Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "permissions": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionRead"
+            },
+            "type": "array",
+            "title": "Permissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role_id",
+          "name",
+          "permissions"
+        ],
+        "title": "RoleRead"
+      },
+      "RoleUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "permission_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permission Ids"
+          }
+        },
+        "type": "object",
+        "title": "RoleUpdate"
+      },
+      "StatisticsRead": {
+        "properties": {
+          "doctors": {
+            "type": "integer",
+            "title": "Doctors"
+          },
+          "patients": {
+            "type": "integer",
+            "title": "Patients"
+          },
+          "records": {
+            "type": "integer",
+            "title": "Records"
+          },
+          "audio_seconds": {
+            "type": "integer",
+            "title": "Audio Seconds"
+          },
+          "last_record_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Record At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctors",
+          "patients",
+          "records",
+          "audio_seconds",
+          "last_record_at"
+        ],
+        "title": "StatisticsRead"
+      },
+      "SummaryCreate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 60000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SummaryCreate"
+      },
+      "TenantAdmin": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Last Name"
+          },
+          "middle_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Middle Name",
+            "default": ""
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email",
+            "title": "Email"
+          },
+          "phone_number": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 1,
+            "title": "Phone Number"
+          },
+          "birth_data": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Data"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "email",
+          "phone_number",
+          "birth_data",
+          "gender",
+          "password"
+        ],
+        "title": "TenantAdmin"
+      },
+      "TenantDetailRead": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "asr_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asr Model"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "tenant_id",
+          "asr_model",
+          "is_active"
+        ],
+        "title": "TenantDetailRead"
+      },
+      "TenantRead": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "TenantRead"
+      },
+      "TenantRegister": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "admin": {
+            "$ref": "#/components/schemas/TenantAdmin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "admin"
+        ],
+        "title": "TenantRegister"
+      },
+      "TranscriptionCreate": {
+        "properties": {
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url"
+          },
+          "audio_duration": {
+            "type": "integer",
+            "title": "Audio Duration",
+            "default": 0
+          },
+          "transcription_text": {
+            "type": "string",
+            "title": "Transcription Text"
+          },
+          "is_processed": {
+            "type": "boolean",
+            "title": "Is Processed",
+            "default": false
+          },
+          "asr_model": {
+            "type": "string",
+            "title": "Asr Model",
+            "default": "whisper"
+          },
+          "asr_config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Asr Config",
+            "default": {}
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "uk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio_url",
+          "transcription_text"
+        ],
+        "title": "TranscriptionCreate"
+      },
+      "TranscriptionDetailRead": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Record Id"
+          },
+          "transcription_id": {
+            "type": "integer",
+            "title": "Transcription Id"
+          },
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url"
+          },
+          "audio_duration": {
+            "type": "integer",
+            "title": "Audio Duration"
+          },
+          "transcription_text": {
+            "type": "string",
+            "title": "Transcription Text"
+          },
+          "is_processed": {
+            "type": "boolean",
+            "title": "Is Processed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "asr_model": {
+            "type": "string",
+            "title": "Asr Model"
+          },
+          "asr_config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Asr Config"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "transcription_id",
+          "audio_url",
+          "audio_duration",
+          "transcription_text",
+          "is_processed",
+          "created_at",
+          "updated_at",
+          "asr_model",
+          "asr_config",
+          "language"
+        ],
+        "title": "TranscriptionDetailRead"
+      },
+      "TranscriptionRead": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Record Id"
+          },
+          "transcription_id": {
+            "type": "integer",
+            "title": "Transcription Id"
+          },
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url"
+          },
+          "audio_duration": {
+            "type": "integer",
+            "title": "Audio Duration"
+          },
+          "transcription_text": {
+            "type": "string",
+            "title": "Transcription Text"
+          },
+          "is_processed": {
+            "type": "boolean",
+            "title": "Is Processed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "transcription_id",
+          "audio_url",
+          "audio_duration",
+          "transcription_text",
+          "is_processed",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TranscriptionRead"
+      },
+      "UsageRead": {
+        "properties": {
+          "clinic": {
+            "type": "string",
+            "title": "Clinic"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "input": {
+            "type": "integer",
+            "title": "Input"
+          },
+          "output": {
+            "type": "integer",
+            "title": "Output"
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clinic",
+          "name",
+          "model",
+          "requests",
+          "failed",
+          "input",
+          "output",
+          "cost"
+        ],
+        "title": "UsageRead"
+      },
+      "UsageReport": {
+        "properties": {
+          "is_enabled": {
+            "type": "boolean",
+            "title": "Is Enabled"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UsageRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_enabled",
+          "items"
+        ],
+        "title": "UsageReport"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
     },
     "securitySchemes": {
-    "OAuth2PasswordBearer": {
-    "type": "oauth2",
-    "flows": {
-    "password": {
-    "scopes": {},
-    "tokenUrl": "/api/v1/auth/login"
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/platform/login"
+          }
+        }
+      }
     }
-    }
-    }
-    }
-    }
-    }
+  }
+}

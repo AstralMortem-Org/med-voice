@@ -1,146 +1,76 @@
 <template>
-  <UTabs class="w-full" :items="tabs" variant="link">
-    <template #info>
-      <div v-if="status === 'success' && data" class="flex flex-col gap-2">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <UCard :ui="{body: 'flex flex-col gap-2 relative'}">
-              <UILabel label="Пацієнт">
-                  <PatientLink :patient="data.patient" />
-              </UILabel>
-              <UILabel label="Лікар">
-                  <DoctorLink :doctor="data.doctor" />
-              </UILabel>
-              <UILabel label="Відділення">
-                  <DepartmentLink :department="data.department" />
-              </UILabel>
-              <div class="absolute bottom-2 right-2 flex flex-row gap-2 items-center">
-                <MedRecordUpdate :record="removeFields(data, ['department', 'doctor', 'patient', 'transcriptions'])" @updated="refresh"/>
-                <MedRecordDelete :record="removeFields(data, ['department', 'doctor', 'patient', 'transcriptions'])" @updated="router.go(-1)"/>
-              </div>
-          </UCard>
-          <UCard :ui="{body: 'flex flex-col gap-2 relative'}">
-              <UILabel label="Дата">
-                  {{ new Date(data.examination_date).toLocaleString() }}
-              </UILabel>
-              <UILabel label="Статус">
-                  <component :is="getRecordStatus(data.examination_date)" class="w-fit"/>
-              </UILabel>
-                  <UILabel v-if="authStore.hasAccess('retrieve', 'transcriptions')" label="Почати прийом">
-                      <UButton :to="`/records/${route.params.id}/add-transcription`" size="xl" class="w-fit">Додати транскрипцію</UButton>
-                  </UILabel>
-                  <UILabel label="Звіт">
-                    <MedRecordReportButton :record="data"/>
-                  </UILabel>
-          </UCard>
-        </div>
-      </div>
-      <div v-else-if="status === 'pending'" class="flex flex-col gap-2">
-          <div v-for="j in 2" :key="j" class="grid grid-cols-2 gap-2">
-              <USkeleton v-for="i in 2" :key="i" class="w-full h-20"/>
+  <div v-if="data" class="flex flex-col gap-4">
+    <UCard>
+      <template #header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <h2 class="font-semibold text-highlighted">{{ formatDateTime(data.examination_date) }}</h2>
+            <component :is="getRecordStatus(data.examination_date)"/>
           </div>
+          <div class="flex items-center gap-1">
+            <MedRecordReportButton :record="data"/>
+            <MedRecordUpdate :record="data" @updated="refresh()"/>
+            <MedRecordDelete :record="data" @deleted="navigateTo('/records', {replace: true})"/>
+          </div>
+        </div>
+      </template>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <UILabel label="Пацієнт"><PatientLink :patient="data.patient"/></UILabel>
+        <UILabel label="Лікар"><DoctorLink :doctor="data.doctor"/></UILabel>
+        <UILabel label="Відділення"><DepartmentLink :department="data.department"/></UILabel>
       </div>
-      <div v-else class="flex flex-col gap-2">
-          <p>Empty</p>
+    </UCard>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <h2 class="font-semibold text-highlighted">Транскрипції</h2>
+        <UBadge :label="transcriptions.length" color="neutral" variant="subtle" size="sm"/>
       </div>
+      <UButton v-if="canAdd && transcriptions.length" icon="i-lucide-mic" label="Записати прийом" :to="addUrl"/>
+    </div>
 
-
-    </template>
-    <template #transcriptions>
-      <UCard class="w-full" :ui="{body: 'overflow-y-scroll max-h-[70vh]'}">
-            <template #header>
-                <div class="flex flex-row justify-between items-center" >
-                    <p>Транскрипції ({{data?.transcriptions.length || 0 }})</p>
-                    <UButton label="Додати транскрипцію" @click="navigateTo(`/records/${$route.params.id}/add-transcription`)"/>
-                </div>
-            </template>
-            <UTable :loading="status === 'pending'" :data="data?.transcriptions || []" :columns="transcriptionColumns">
-              <template #audio-cell="{row}">
-                <audio :src="mdns + row.original.audio_url" controls/>
-              </template>
-              <template #actions-cell="{row}">
-                <TranscriptionDelete :transcription="row.original"/>
-              </template>
-              <template #expanded="{row}">
-                <div class=" w-full flex flex-row items-center">
-                  <UCard>
-                    <p class="whitespace-pre-line">{{ row.original.transcription_text }}</p>
-                  </UCard>
-                </div>
-              </template>
-            </UTable>
-        </UCard>
-    </template>
-  </UTabs>
-  
+    <UCard v-for="transcription in transcriptions" :key="transcription.transcription_id">
+      <template #header>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-medium">{{ formatDateTime(transcription.created_at) }}</span>
+            <UBadge v-if="transcription.is_processed" icon="i-lucide-sparkles" label="Підсумок ШІ" variant="subtle"/>
+          </div>
+          <TranscriptionDelete :transcription="transcription" @deleted="refresh()"/>
+        </div>
+      </template>
+      <p class="whitespace-pre-line mb-4">{{ transcription.transcription_text }}</p>
+      <TranscriptionAudio :url="transcription.audio_url"/>
+    </UCard>
+    <UEmpty v-if="!transcriptions.length" icon="i-lucide-mic" title="Ще немає транскрипцій" description="Запишіть прийом, і розмова перетвориться на текст." :actions="canAdd ? [{icon: 'i-lucide-mic', label: 'Записати прийом', to: addUrl}] : []"/>
+  </div>
+  <UISkeletonCard v-else-if="status === 'pending'"/>
+  <UEmpty v-else icon="i-lucide-file-x" title="Запис не знайдено"/>
 </template>
 
 <script lang="ts" setup>
-import { UButton } from '#components'
-import type { components } from '#open-fetch-schemas/backend'
-import type { TableColumn } from '@nuxt/ui'
+definePageMeta({
+  title: 'Медичний запис',
+  resource: 'medical_records'
+})
 
-const mdns = await useMDNS()
-
-const router = useRouter()
 const route = useRoute()
-useBackButton().value = true
-const authStore = useAuthStore()
-const tabs = [{
-  label: 'Інформація',
-  slot: 'info',
-},{
-  label: 'Транскрипції',
-  slot: 'transcriptions'
-}]
+const addUrl = `/records/${route.params.id}/add-transcription`
+const canAdd = useAuthStore().hasAccess('create', 'transcriptions')
 
-const {data, error, status,refresh} = await useBackend('/api/v1/med-records/{record_id}', {
+const {data, error, status, refresh} = await useBackend('/api/v1/med-records/{record_id}', {
   path:{
     record_id: route.params.id as string
   },
   cache: 'no-cache',
+  lazy: true
 })
+
+const transcriptions = computed(() => data.value?.transcriptions ?? [])
 
 watch(error, ()=>{
   if(error.value){
     backendError(error.value)
   }
 })
-
-const transcriptionColumns: TableColumn<components["schemas"]["TranscriptionRead"]>[] = [{
-  id: 'expand',
-    cell: ({ row }) =>
-      h(UButton, {
-        color: 'neutral',
-        variant: 'ghost',
-        icon: 'i-lucide-chevron-down',
-        square: true,
-        'aria-label': 'Expand',
-        ui: {
-          leadingIcon: [
-            'transition-transform',
-            row.getIsExpanded() ? 'duration-200 rotate-180' : ''
-          ]
-        },
-        onClick: () => row.toggleExpanded()
-      })
-},{
-  header: '#',
-  accessorKey: 'transcription_id'
-}, {
-  header: 'Запис',
-  accessorKey: 'audio'
-},{
-  header: 'Дата',
-  accessorKey: 'created_at'
-}, {
-  header: '',
-  accessorKey: 'actions'
-}]
-
-
-
 </script>
-
-<style>
-
-</style>

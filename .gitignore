@@ -209,3 +209,8 @@ rust-project.json
 
 
 # End of https://www.toptal.com/developers/gitignore/api/python,nuxtjs,rust,rust-analyzer
+
+/backend/src/media/
+/backend/src/whisper_models/
+
+.import_linter_cache/

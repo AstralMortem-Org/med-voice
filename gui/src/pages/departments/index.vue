@@ -4,7 +4,7 @@
       <DepartmentAdd @added="refresh"/>
     </template>
     <template #actions-cell="{row, refresh}">
-      <div class="flex flex-row justify-start items-center gap-2">
+      <div class="flex flex-row justify-end items-center">
         <DepartmentUpdate :department="row.original" @updated="refresh"/>
         <DepartmentDelete :department="row.original" @deleted="refresh"/> 
       </div>
@@ -40,15 +40,10 @@ const onSelect = (row: components["schemas"]["DepartmentRead"]) => {
   navigateTo(`/departments/${row.department_id}`)
 }
 
-useBackButton().value = false
-
 
 definePageMeta({
-  resourece: "departments"
+  title: 'Відділення',
+  resource: "departments"
 })
 
 </script>
-
-<style>
-
-</style>

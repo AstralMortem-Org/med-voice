@@ -1,13 +1,13 @@
 <template>
-  <ItemUpdateModal :title="'Оновити відділення ' + $props.department.name" url="/api/v1/departments/{department_id}" resource="departments" :path="{department_id:department.department_id}" :item="$props.department" schema="DepartmentUpdate" @updated="updated">
+  <ItemUpdateModal :title="'Оновити відділення ' + $props.department.name" url="/api/v1/departments/{department_id}" resource="departments" :path="{department_id:department.department_id}" :item="$props.department" schema="DepartmentUpdate" :required="['name']" @updated="updated">
     <template #form="{formState}">
-      <UFormField label="Назва">
+      <UFormField label="Назва" name="name" required>
         <UInput v-model="formState.name" class="w-full"/>
       </UFormField>
-      <UFormField label="Опис">
+      <UFormField label="Опис" name="description">
         <UTextarea v-model="formState.description" class="w-full"/>
       </UFormField>
-      <UFormField label="Контактний телефон">
+      <UFormField label="Контактний телефон" name="contact_phone">
         <UInput v-model="formState.contact_phone" class="w-full"/>
       </UFormField>
     </template>
@@ -31,7 +31,3 @@ defineProps({
 
 
 </script>
-
-<style>
-
-</style>

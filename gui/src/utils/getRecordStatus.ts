@@ -1,28 +1,14 @@
-import Badge from "@nuxt/ui/runtime/components/Badge.vue"
+import { UBadge } from '#components'
+
+const VISIT_MS = 30 * 60 * 1000
 
 export default (date: string) => {
-
-    const currentDate = new Date()
-    const examinationDate = new Date(date)
-    if (examinationDate < currentDate) {
-        return h(Badge, {
-            label: "Завершено",
-            color: "success",
-            variant: "subtle"
-        })
-        
-    }else if (examinationDate > currentDate) {
-        return h(Badge, {
-            label: "Заплановано",
-            color: "warning",
-            variant: "subtle"
-        })
-    }else {
-        return h(Badge, {
-            label: "Прямо зараз",
-            color: "error",
-            variant: "subtle"
-        })
+    const passed = Date.now() - new Date(date).getTime()
+    if (passed < 0) {
+        return h(UBadge, { label: "Заплановано", color: "info", variant: "subtle" })
     }
+    if (passed < VISIT_MS) {
+        return h(UBadge, { label: "Прямо зараз", color: "warning", variant: "subtle" })
+    }
+    return h(UBadge, { label: "Завершено", color: "success", variant: "subtle" })
 }
-

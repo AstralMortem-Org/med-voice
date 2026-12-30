@@ -1,9 +1,7 @@
 <template>
-  <ItemAddModal title="Додати роль" url="/api/v1/roles/" schema="RoleCreate" resource="roles" :button="{label:'Додати роль'}" @added="added">
+  <ItemAddModal title="Додати роль" url="/api/v1/roles/" schema="RoleCreate" resource="roles" :button="{label:'Додати роль'}" :required="['name']" @added="added">
     <template #form="{formState}">
-      <UFormField label="Назва">
-        <UInput v-model="formState.name" class="w-full"/>
-      </UFormField>
+      <RoleFields :model-value="formState"/>
     </template>
   </ItemAddModal>
 </template>
@@ -16,7 +14,3 @@ const added = (row: components["schemas"]["RoleRead"]) => {
   emit('added', row)
 }
 </script>
-
-<style>
-
-</style>

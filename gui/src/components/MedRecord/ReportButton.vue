@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { ReportRecord } from '#components';
 import type { components } from '#open-fetch-schemas/backend';
-import type { PropType } from 'vue';
 
-const {setParams, generate} = usePDF()
+const props = defineProps<{record: components["schemas"]["MedRecordDetailRead"]}>()
 
-const props = defineProps({
-    record: {
-        type: {} as PropType<components["schemas"]["MedRecordDetailRead"]>,
-        required: true
-    },
-})
+const {generate} = usePDF()
+const isGenerating = ref(false)
 
-onMounted(()=>{
-    setParams(ReportRecord, {record:props.record})
-})
-
+const print = async () => {
+    const {examination_date, patient} = props.record
+    isGenerating.value = true
+    try{
+        await generate(ReportRecord, {record: props.record}, `${examination_date}_${patient.last_name}_${patient.first_name}_${patient.middle_name}`)
+    }catch(error){
+        backendError(error)
+    }finally{
+        isGenerating.value = false
+    }
+}
 </script>
 
 <template>
-    <UButton label="Друкувати звіт" color="secondary" @click="generate(`${props.record.examination_date}_${props.record.patient.last_name}_${props.record.patient.first_name}_${props.record.patient.middle_name}`)"/>
+    <UButton icon="i-lucide-file-down" label="Звіт PDF" color="neutral" variant="outline" :loading="isGenerating" @click="print"/>
 </template>

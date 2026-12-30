@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import type { components } from '#open-fetch-schemas/backend';
-import type { TableColumn, TableRow } from '@nuxt/ui';
+import type { TableColumn } from '@nuxt/ui';
 
 
-const tabs = [{
-    slot: 'roles',
-    label: 'Ролі'
-},{
-    slot: 'permissions',
-    label: 'Дозволи'
-}]
+// Built-in roles, see the server: the administrator is locked and new employees become doctors by default.
+const ADMIN = 1, DOCTOR = 3
 
 const roleColumns: TableColumn<components["schemas"]["RoleRead"]>[] = [{
     header: '#',
@@ -23,10 +18,10 @@ const roleColumns: TableColumn<components["schemas"]["RoleRead"]>[] = [{
     cell: ({row}) => {
         const permissions: Array<components["schemas"]["PermissionRead"]> = row.getValue("permissions")
         const badges = permissions.map((permission) => {
-            return h(resolveComponent('UBadge'), {label: `${permission.action}:${permission.resource}`, variant:'subtle'})
+            return h(resolveComponent('UBadge'), {label: `${resourceLabel(permission.resource)}: ${actionLabel(permission.action).toLowerCase()}`, variant:'subtle'})
         })
         return h(resolveComponent("UPopover"), null, {
-            default: () => h(resolveComponent("UButton"), {label: permissions.length, class: 'rounded-full'}),
+            default: () => h(resolveComponent("UButton"), {label: String(permissions.length), color: 'neutral', variant: 'subtle', size: 'sm'}),
             content: () => h('div', {class:'p-2 grid grid-cols-4 gap-4'}, badges)
         })
     }  
@@ -35,56 +30,23 @@ const roleColumns: TableColumn<components["schemas"]["RoleRead"]>[] = [{
     accessorKey: 'actions'
 }]
 
-const permissionColumns: TableColumn<components["schemas"]["PermissionRead"]>[] = [{
-    header: '#',
-    accessorKey: 'permission_id',
-},{
-    header: 'Ресурс',
-    accessorKey: 'resource'
-}, {
-    header: 'Дія',
-    accessorKey: 'action'
-}, {
-    header: '',
-    accessorKey: 'actions'
-}]
-
 definePageMeta({
+    title: 'Безпека',
     resource: 'roles'
 })
 
 </script>
 
 <template>
-<div class="w-full h-full">
-    <UTabs :items="tabs" variant="link">
-        <template #roles>
-            <ItemTable title="Ролі" url="/api/v1/roles/" :columns="roleColumns" >
-                <template #headerButton="{refresh}">
-                    <RoleAdd @added="refresh"/>
-                </template>
-                <template #actions-cell="{row, refresh}">
-                    <div class="flex flex-row justify-center items-center gap-2">
-                        <RoleUpdate :role="row.original" @updated="refresh" />
-                        <RoleDelete :role="row.original" @deleted="refresh" />
-                    </div>
-                </template>
-                
-            </ItemTable> 
-        </template>
-        <template #permissions>
-            <ItemTable title="Дозволи" url="/api/v1/permissions/" :columns="permissionColumns" >
-                <template #headerButton="{refresh}">
-                    <PermissionAdd @added="refresh"/>
-                </template>
-                <template #actions-cell="{row, refresh}">
-                    <div class="flex flex-row justify-center items-center gap-2">
-                        <PermissionUpdate :permission="row.original" @updated="refresh" />
-                        <PermissionDelete :permission="row.original" @deleted="refresh" />
-                    </div>
-                </template>
-            </ItemTable>
-        </template> 
-    </UTabs>
-</div>
+  <ItemTable title="Ролі" url="/api/v1/roles/" :columns="roleColumns">
+    <template #headerButton="{refresh}">
+      <RoleAdd @added="refresh"/>
+    </template>
+    <template #actions-cell="{row, refresh}">
+      <div class="flex flex-row justify-end items-center">
+        <RoleUpdate v-if="row.original.role_id !== ADMIN" :role="row.original" @updated="refresh"/>
+        <RoleDelete v-if="![ADMIN, DOCTOR].includes(row.original.role_id)" :role="row.original" @deleted="refresh"/>
+      </div>
+    </template>
+  </ItemTable>
 </template>

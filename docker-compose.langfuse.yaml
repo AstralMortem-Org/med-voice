@@ -1,0 +1,130 @@
+# Langfuse records requests and costs of every clinic. Started by COMPOSE_PROFILES=langfuse in .env.
+# It receives only counters: which clinic, model, duration, tokens and price, never what was said.
+# Not published to the internet: ssh -L 3000:localhost:3000 server, then http://localhost:3000,
+# login admin@langfuse.local with LANGFUSE_ADMIN_PASSWORD.
+
+services:
+  langfuse-worker:
+    image: docker.langfuse.com/langfuse/langfuse-worker:4
+    profiles: [langfuse]
+    restart: unless-stopped
+    depends_on: &langfuse-depends-on
+      langfuse-database:
+        condition: service_healthy
+      langfuse-storage:
+        condition: service_healthy
+      langfuse-redis:
+        condition: service_healthy
+      langfuse-clickhouse:
+        condition: service_healthy
+    environment: &langfuse-environment
+      NEXTAUTH_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:${LANGFUSE_INTERNAL_KEY:-}@langfuse-database:5432/postgres
+      SALT: ${LANGFUSE_INTERNAL_KEY:-}
+      ENCRYPTION_KEY: ${LANGFUSE_INTERNAL_KEY:-}
+      TELEMETRY_ENABLED: "false"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
+      CLICKHOUSE_URL: http://langfuse-clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_INTERNAL_KEY:-}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_INTERNAL_KEY:-}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-storage:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      REDIS_HOST: langfuse-redis
+      REDIS_PORT: 6379
+      REDIS_AUTH: ${LANGFUSE_INTERNAL_KEY:-}
+
+  langfuse-web:
+    image: docker.langfuse.com/langfuse/langfuse:4
+    profiles: [langfuse]
+    restart: unless-stopped
+    depends_on: *langfuse-depends-on
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: wget -qO /dev/null http://$$HOSTNAME:3000/api/public/health
+      interval: 30s
+      start_period: 3m
+    environment:
+      <<: *langfuse-environment
+      NEXTAUTH_SECRET: ${LANGFUSE_INTERNAL_KEY:-}
+      AUTH_DISABLE_SIGNUP: "true"
+      LANGFUSE_INIT_ORG_ID: medvoice
+      LANGFUSE_INIT_ORG_NAME: MedVoice
+      LANGFUSE_INIT_PROJECT_ID: medvoice
+      LANGFUSE_INIT_PROJECT_NAME: MedVoice
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_INIT_USER_EMAIL: admin@langfuse.local
+      LANGFUSE_INIT_USER_NAME: Admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_ADMIN_PASSWORD:-}
+
+  langfuse-clickhouse:
+    image: clickhouse/clickhouse-server:26.3.87.14
+    profiles: [langfuse]
+    restart: unless-stopped
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_INTERNAL_KEY:-}
+    volumes:
+      - langfuse_clickhouse:/var/lib/clickhouse
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 5s
+      retries: 20
+
+  langfuse-storage:
+    image: cgr.dev/chainguard/minio
+    profiles: [langfuse]
+    restart: unless-stopped
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_INTERNAL_KEY:-}
+    volumes:
+      - langfuse_storage:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 20
+
+  langfuse-redis:
+    image: redis:7
+    profiles: [langfuse]
+    restart: unless-stopped
+    command: --requirepass "${LANGFUSE_INTERNAL_KEY:-}" --maxmemory-policy noeviction
+    volumes:
+      - langfuse_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  langfuse-database:
+    image: postgres:17-alpine
+    profiles: [langfuse]
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${LANGFUSE_INTERNAL_KEY:-}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - langfuse_database:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 5s
+      retries: 20
+
+volumes:
+  langfuse_clickhouse:
+  langfuse_storage:
+  langfuse_redis:
+  langfuse_database:

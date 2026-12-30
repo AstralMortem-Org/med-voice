@@ -6,7 +6,7 @@
 
     <template #body>
       <slot name="body">
-        <UForm ref="formRef" class="space-y-4" :state="formState" @submit.prevent="submitForm">
+        <UForm ref="formRef" class="space-y-4" :state="formState" :validate="state => validateRequired(state, props.required)" @submit="submitForm">
           <slot name="form" :form-state="formState"/>
         </UForm>
       </slot>
@@ -14,9 +14,9 @@
 
     <template #footer>
       <slot name="footer">
-        <div class="flex flex-row justify-start items-center gap-2">
-          <UButton  label="Зберегти" class="cursor-pointer" @click="formRef?.submit()"/>
-          <UButton variant="subtle"  class="cursor-pointer" color="warning" label="Закрити" @click="cleanForm"/>
+        <div class="flex justify-end gap-2 w-full">
+          <UButton variant="outline" color="neutral" label="Скасувати" @click="cleanForm"/>
+          <UButton label="Зберегти" :loading="isSaving" @click="formRef?.submit()"/>
         </div>
       </slot>
     </template>
@@ -30,9 +30,8 @@ import type { ButtonProps } from '@nuxt/ui';
 import type { PropType } from 'vue';
 
 const defaultButton = {
-  label: 'Add Item',
-  leadingIcon: 'i-heroicons-plus',
-  class: 'cursor-pointer'
+  label: 'Додати',
+  leadingIcon: 'i-lucide-plus'
 } as ButtonProps
 
 const props = defineProps({
@@ -63,12 +62,18 @@ const props = defineProps({
   resource: {
     type: String,
     default: undefined
+  },
+  required: {
+    type: Array<string>,
+    default: () => []
   }
 })
 
 const emit = defineEmits(['added', 'closed'])
 
-const formState = ref<components["schemas"][S]>({})
+// The shape depends on `schema`, the server validates it.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const formState = ref<any>({})
 const open = defineModel<boolean>('open', {default: false})
 watch(open, (newVal) =>{
   if(!newVal){
@@ -79,32 +84,35 @@ watch(open, (newVal) =>{
 const authStore = useAuthStore()
 
 const cleanForm = () => {
-  formState.value = {} as components["schemas"][S]
+  formState.value = {}
   open.value = false
 }
 
-const formRef = useTemplateRef<HTMLFormElement>('formRef')
+const formRef = useTemplateRef('formRef')
+const isSaving = ref(false)
+const changed = useItemsChanged()
 
 const {$backend} = useNuxtApp()
 
 const submitForm = async () => {
+  isSaving.value = true
   try{
     const response = await $backend(props.url as P, {
       method: 'POST',
       path: props.path,
       query: props.query,
-      body: formState.value,
+      // An empty string is not "no value": two patients with an empty email would conflict.
+      body: Object.fromEntries(Object.entries(formState.value).filter(([, value]) => value !== '')),
       cache: 'no-cache',
-    })
-    emit('added', response)
+    } as never)
     cleanForm()
+    changed.emit(null)
+    emit('added', response)
   }catch(error){
     backendError(error)
+  }finally{
+    isSaving.value = false
   }
 }
 
 </script>
-
-<style>
-
-</style>

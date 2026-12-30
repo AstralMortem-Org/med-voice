@@ -23,12 +23,8 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.4.1", features = [] }
 tauri-plugin-log = "2.0.0-rc"
-whisper-rs = "0.14.2"
-tokio = { version = "1.28.1", features = ["full"] }
-reqwest = { version = "0.11.18", features = ["json", "stream"] }
-futures-util = "0.3.28"
-dirs-next = "2"
-include_dir = "0.7"
-ollama-rs = {version = "0.3.0", features= ["stream"] }
-tokio-stream = "0.1.17"
-mdns-sd = "0.13.6"
+
+[features]
+# Pages are built into the program, so it also starts without the page server; `tauri dev` turns this off.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

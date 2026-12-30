@@ -7,43 +7,40 @@ on:
 
 jobs:
   build-server:
-    name: Build MedVoice Server App
-    runs-on: windows-latest
+    name: Test MedVoice Server
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Install uv
+        run: pip install uv==0.13.12
 
-      - name: Install Poetry
+      - name: Test backend
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://postgres:test@localhost:5432/postgres
         run: |
-          pip install poetry
-      
-      - name: Configure Poetry
+          uv sync --locked
+          uv run ruff check
+          PYTHONPATH=src uv run lint-imports
+          uv run pytest
+
+      - name: Build Docker images
         run: |
-          cd backend
-          python -m poetry install
-
-      - name: "Test Backend"
-        run: | 
-          cd backend
-          python -m poetry run pytest
-
-      - name: Build CLI with PyInstaller
-        run: |
-          cd backend
-          python -m poetry run pyinstaller cli.spec
-
-      - name: Upload Server CLI Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-cli
-          path: |
-            backend/dist/
-            backend/config.env
+          docker build backend
+          docker build gui
+          docker build database
+          docker build backup
 
   build-tauri-windows:
     name: Build Tauri Windows Installer
@@ -106,13 +103,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Server CLI
-        uses: actions/download-artifact@v4
-        with:
-          name: backend-cli
-          path: release/backend
-          
-
       - name: Download Tauri MSI
         uses: actions/download-artifact@v4
         with:
@@ -123,7 +113,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release/backend/**
             release/gui/*.msi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,15 +1,10 @@
-export function getAge(date: string | undefined) {
+const plural = new Intl.PluralRules('uk')
+const YEARS: Partial<Record<Intl.LDMLPluralRule, string>> = {one: 'рік', few: 'роки'}
+
+export function getAge(date: string | undefined, today = new Date()) {
     if(!date) return ''
-    const currentYear = new Date().getFullYear()
-    const year = new Date(date).getFullYear()
-    const age = currentYear - year
-    
-    if(age.toString().endsWith('1')){
-        return `${age} рік`
-    }else if(age.toString().endsWith('2') || age.toString().endsWith('3') || age.toString().endsWith('4')){
-        return `${age} роки`
-    }else{
-        return `${age} років`
-    }
-    
+    const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+    const hadBirthday = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
+    const age = today.getFullYear() - year - (hadBirthday ? 0 : 1)
+    return `${age} ${YEARS[plural.select(age)] ?? 'років'}`
 }

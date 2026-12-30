@@ -1,26 +1,39 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import { resolve } from 'path'
 export default defineNuxtConfig({
-  compatibilityDate: '2024-11-01',
+  compatibilityDate: '2026-12-01',
   devtools: { enabled: false },
   css: ['~/assets/main.css'],
   modules: [
     '@nuxt/ui',
-    '@nuxt/image',
-    '@nuxt/icon',
     '@nuxt/eslint',
     'nuxt-open-fetch',
     '@pinia/nuxt'
   ],
   srcDir: 'src/',
   ssr: false,
+  app: {
+    head: {
+      title: 'MedVoice',
+      htmlAttrs: { lang: 'uk' }
+    }
+  },
+  // Every used icon is bundled into the app, so it does not depend on another site.
+  icon: {
+    clientBundle: { scan: { globInclude: ['src/**/*.{vue,ts}'], globExclude: [] }, sizeLimitKb: 512 }
+  },
   openFetch: {
     disableNuxtPlugin: true,
     clients: {
       backend: {
-        schema: './openapi.json'
+        // Chosen at run time, see useClinic.
+        baseURL: '',
+        schema: './src/openapi.json'
       }
     }
+  },
+  // http://clinic.localhost:3000 works like a clinic's site: the server sees the same host.
+  nitro: {
+    devProxy: Object.fromEntries(['/api', '/media'].map(path => [path, {target: `http://localhost:8000${path}`, ws: true}]))
   },
   devServer: { host: process.env.TAURI_DEV_HOST || 'localhost' },
   vite: {
@@ -36,7 +49,7 @@ export default defineNuxtConfig({
     },
     resolve: {
       alias: {
-        html2canvas: resolve(__dirname, 'node_modules/html2canvas-pro')
+        html2canvas: 'html2canvas-pro'
       }
     }
   },

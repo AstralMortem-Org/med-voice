@@ -1,8 +1,8 @@
 <template>
   <ItemDeleteModal url="/api/v1/roles/{role_id}" :path="{role_id:$props.role.role_id}" :title="'Видалити роль ' + $props.role.name" resource="roles" @deleted="$emit('deleted')">
     <template #body>
-      <p class="font-semibold text-2xl">Ви впевнені що хочете видалити роль <span class="text-error-500">{{ $props.role.name }}</span>?</p>
-      <p class="font-semibold">Це може превезти до неможливості авторизації для деяких користувачів.</p>
+      <p>Ви впевнені що хочете видалити роль <span class="font-semibold text-highlighted">{{ $props.role.name }}</span>?</p>
+      <p class="mt-2 text-sm text-muted">Роль, яку має хоча б один користувач, видалити не можна.</p>
     </template>
   </ItemDeleteModal>
 </template>
@@ -20,7 +20,3 @@ defineProps({
   }
 })
 </script>
-
-<style>
-
-</style>

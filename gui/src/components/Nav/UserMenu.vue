@@ -1,32 +1,26 @@
 <script setup lang="ts">
+defineProps<{collapsed?: boolean}>()
 
 const authStore = useAuthStore()
 const {user} = storeToRefs(authStore)
 
-const items = [[{
-    slot: 'title',
-    disabled: true,
-}], [
-    {
-        label: 'Профіль',
-        to: '/doctors/' + authStore.user.doctor_id
-    }
-],[{
+const name = computed(() => `${user.value.last_name} ${user.value.first_name}`)
+const items = computed(() => [[{
+    label: 'Профіль',
+    icon: 'i-lucide-user',
+    to: '/doctors/' + user.value.doctor_id
+}], [{
     label: 'Вихід',
-    async onSelect(e: any) {
-        await authStore.logout()
-    }
-}]]
-
+    icon: 'i-lucide-log-out',
+    color: 'error' as const,
+    onSelect: () => authStore.logout()
+}]])
 </script>
 
-
 <template>
-
-    <UDropdownMenu  :items="items" >
-        <UAvatar :alt="`${ user.last_name } ${user.first_name}`" />
-        <template #title>
-            <span>Привіт, {{ user.email || user.phone_number }}</span>
-        </template>
-    </UDropdownMenu >
+  <UDropdownMenu v-if="authStore.isAuthenticated" :items="items" :content="{side: 'top', align: 'start'}">
+    <UButton color="neutral" variant="ghost" class="w-full" :square="collapsed" aria-label="Меню користувача">
+      <UUser :avatar="{alt: name}" :name="collapsed ? undefined : name" :description="collapsed ? undefined : user.specialization" size="sm" class="text-left min-w-0"/>
+    </UButton>
+  </UDropdownMenu>
 </template>

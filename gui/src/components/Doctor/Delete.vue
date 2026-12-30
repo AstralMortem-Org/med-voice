@@ -1,7 +1,7 @@
 <template>
   <ItemDeleteModal url="/api/v1/doctors/{doctor_id}" :path="{doctor_id:$props.doctor.doctor_id}" :title="'Видалити лікаря ' + name" resource="doctors" @deleted="$emit('deleted')" >
     <template #body>
-      <p class="font-semibold text-2xl">Ви впевнені що хочете видалити лікаря <span class="text-error-500">{{ name }}</span>?</p>
+      <p>Ви впевнені що хочете видалити лікаря <span class="font-semibold text-highlighted">{{ name }}</span>?</p>
     </template>
   </ItemDeleteModal>
 </template>
@@ -22,7 +22,3 @@ const props = defineProps({
 const name = computed(()=> `${props.doctor.last_name} ${props.doctor.first_name} ${props.doctor.middle_name}`)
 
 </script>
-
-<style>
-
-</style>
