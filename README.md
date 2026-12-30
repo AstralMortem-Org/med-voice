@@ -73,7 +73,7 @@ docker compose restart backend
 
 ## 📦 Десктопний додаток
 
-Завантажте `.msi` з [релізів](https://github.com/AstralMortem/Diplom/releases) та встановіть. На сторінці входу введіть повну адресу клініки, наприклад `clinic.med-voice.com`.
+Завантажте `.msi` з [релізів](https://github.com/AstralMortem-Org/med-voice/releases) та встановіть. На сторінці входу введіть повну адресу клініки, наприклад `clinic.med-voice.com`.
 
 ## 🛠 Розробка
 
