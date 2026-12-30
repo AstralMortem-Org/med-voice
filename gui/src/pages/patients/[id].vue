@@ -1,51 +1,48 @@
 <template>
-  <UTabs class="w-full" variant="link" :items="tabs">
+  <UTabs v-if="data" class="w-full" variant="link" :items="tabs">
     <template #info>
-      <div v-if="status === 'success'" class="flex flex-col gap-2">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <UCard :ui="{body: 'flex flex-col gap-2 relative'}">
-                    <div class="flex flex-row gap-2 items-center absolute bottom-2 right-2">
-                        <PatientUpdate :patient="removeFields(data, ['medical_records'])" @updated="refresh"/>
-                        <PatientDelete :patient="data"/> 
-                    </div>
-                    <div class="flex flex-row gap-4 flex-wrap">
-                        <UILabel label="Прізвище">{{ data?.last_name }}</UILabel>
-                        <UILabel label="Ім'я">{{ data?.first_name }}</UILabel>
-                        <UILabel label="По-батькові">{{ data?.middle_name }}</UILabel>
-                    </div>
-                    <UILabel label="Дата народження">{{ data?.birth_data }} ({{ getAge(data?.birth_data) }})</UILabel>
-                    <UIGenderLabel :gender="data?.gender" />
-                </UCard>
-                <UCard :ui="{body: 'flex flex-col gap-2'}">
-                    <UILabel label="Номер телефону">{{ data?.phone_number }}</UILabel>
-                    <UILabel label="Електронна пошта">{{ data?.email }}</UILabel>
-                    <UILabel label="Адреса">{{ data?.address }}</UILabel>
-                </UCard>
+      <UCard>
+        <template #header>
+          <div class="flex items-center justify-between gap-2">
+            <UUser size="xl" :name="name" :description="`${formatDate(data.birth_data)} · ${getAge(data.birth_data)}`" :avatar="{alt: `${data.last_name} ${data.first_name}`}"/>
+            <div class="flex items-center gap-1">
+              <PatientUpdate :patient="data" @updated="refresh()"/>
+              <PatientDelete :patient="data" @deleted="navigateTo('/patients', {replace: true})"/>
             </div>
+          </div>
+        </template>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <UIGenderLabel :gender="data.gender"/>
+          <UILabel label="Телефон">{{ data.phone_number }}</UILabel>
+          <UILabel label="Email">{{ data.email || '—' }}</UILabel>
+          <UILabel label="Адреса">{{ data.address }}</UILabel>
         </div>
-        <div v-else-if="status === 'pending'" class="flex flex-col gap-2">
-            <div v-for="j in 2" :key="j" class="grid grid-cols-2 gap-2">
-                <USkeleton v-for="i in 2" :key="i" class="w-full h-20"/>
-            </div>
-        </div>
-        <div v-else class="flex flex-col gap-2">
-            <p>Empty</p>
-        </div>
+      </UCard>
     </template>
     <template #medical_records>
-        <MedRecordTable :query="{patient_id: data?.patient_id}" :show-patient="false"/>
+      <MedRecordTable :query="{patient_id: data.patient_id}" :show-patient="false"/>
     </template>
   </UTabs>
+  <UISkeletonCard v-else-if="status === 'pending'"/>
+  <UEmpty v-else icon="i-lucide-user-x" title="Пацієнта не знайдено"/>
 </template>
 
 <script lang="ts" setup>
-const tabs = ref([{
+definePageMeta({
+  layout: 'patientlist',
+  title: 'Пацієнт',
+  resource: 'patients'
+})
+
+const tabs = [{
     label: "Інформація",
+    icon: 'i-lucide-user',
     slot: 'info' as const
 },{
     label: "Мед. записи",
+    icon: 'i-lucide-clipboard-list',
     slot: 'medical_records' as const
-}])
+}]
 
 const route = useRoute()
 
@@ -53,24 +50,15 @@ const {data, error, status, refresh} = await useBackend('/api/v1/patients/{patie
   path: {
     patient_id: route.params.id as string
   },
-  
   cache: 'no-cache',
   lazy: true
 })
+
+const name = computed(() => `${data.value?.last_name} ${data.value?.first_name} ${data.value?.middle_name}`)
 
 watch(error, () => {
   if(error.value){
     backendError(error.value)
   }
 })
-
-definePageMeta({
-  layout: 'patientlist',
-  resource: 'patients'
-})
-useBackButton().value = true
 </script>
-
-<style>
-
-</style>

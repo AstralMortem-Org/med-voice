@@ -1,8 +1,6 @@
 
 import type { components } from '#open-fetch-schemas/backend';
-import {FetchError} from 'ofetch';
 import { defineStore } from "pinia";
-import {useLocalStorage} from '@vueuse/core'
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -14,74 +12,34 @@ export const useAuthStore = defineStore('auth', {
             const form = new FormData()
             form.append("username", username)
             form.append("password", password)
+            const {$backend} = useNuxtApp()
             try{
                 this.isPending = true
-                const {$backend} = useNuxtApp()
                 const response = await $backend('/api/v1/auth/login', {
                     method: 'POST',
-                    body: form,
+                    body: form as never,
                     cache: 'no-cache',
-                    // credentials: 'include'
                 })
+                useAuthToken().value = response.access_token
+                await this.fetchMe()
+            }finally{
                 this.isPending = false
-                const token = useLocalStorage('auth_token', response.access_token)
-                if(token.value){
-                    await this.fetchMe()
-                }else{
-                    token.value = response.access_token
-                    await this.fetchMe()
-                }
-                
-            }catch(error){
-                this.isPending = false
-                backendError(error)
             }
         },
         async fetchMe(){
             const {$backend} = useNuxtApp()
-            try{
-                this.isPending = true
-                const response = await $backend('/api/v1/auth/me', {
-                    // 
-                    cache: 'no-cache'
-                })
-                this.isPending = false
-                
-                this.user = response
-            }catch(error){
-                this.isPending = false
-                backendError(error)
-                throw error
-            }
+            this.user = await $backend('/api/v1/auth/me', {cache: 'no-cache'})
         },
         async logout(){
-            const {$backend} = useNuxtApp()
-            try{
-                this.isPending = true
-                await $backend('/api/v1/auth/logout', {
-                    method: 'POST',
-                    // credentials: 'include'
-                })
-                this.isPending = false
-                this.user = {} as components["schemas"]["DoctorDetailRead"]
-                const token = useLocalStorage('auth_token', '')
-                if(token.value){
-                    token.value = ''
-                }
-                navigateTo('/auth/login')
-            }catch(error){
-                this.isPending = false
-                backendError(error)
-            }
+            // The token only lives here, so logging out must work offline and with an expired token.
+            useAuthToken().value = ''
+            await navigateTo('/auth/login')
+            this.user = {} as components["schemas"]["DoctorDetailRead"]
         },
         hasAccess(action:string, resouce?: string | undefined ){
             if(this.isAuthenticated){
                 if(resouce){
-                    return this.user.role.permissions.some(obj => {
-                        return Object.entries({resource: resouce, action: action}).every(([key, value]) => {
-                            return obj[key] === value;
-                        })
-                    })
+                    return this.user.role.permissions?.some(p => p.resource === resouce && p.action === action) ?? false
                 }
                 return true
             }

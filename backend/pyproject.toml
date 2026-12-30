@@ -8,38 +8,68 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.12, <3.14"
 dependencies = [
-    "sqlalchemy (>=2.0.39,<3.0.0)",
+    "sqlalchemy[asyncio] (>=2.0.39,<3.0.0)",
     "fastapi[all] (>=0.115.12,<0.116.0)",
     "alembic (>=1.15.1,<2.0.0)",
     "asyncpg (>=0.30.0,<0.31.0)",
     "pwdlib[argon2,bcrypt] (>=0.2.1,<0.3.0)",
-    "fastapi-pagination (>=0.12.34,<0.13.0)",
     "pyjwt (>=2.10.1,<3.0.0)",
-    "makefun (>=1.15.6,<2.0.0)",
-    "fastapi-filter (>=2.0.1,<3.0.0)",
-    "aiofiles (>=24.1.0,<25.0.0)",
-    "zeroconf (>=0.146.3,<0.147.0)"
+    "faster-whisper (>=1.2.1,<2.0.0)",
+    "cryptography>=45",
+    "langfuse>=5,<6",
 ]
 
-[tool.poetry]
-packages = [{include = "backend", from = "src"}]
+[dependency-groups]
+dev = [
+    "import-linter>=2.3",
+    "pytest>=8.3.5",
+    "pytest-asyncio>=0.26.0",
+    "ruff>=0.11.2",
+]
 
+[tool.uv]
+package = false
 
-[tool.poetry.group.test.dependencies]
-pytest = "^8.3.5"
-pytest-asyncio = "^0.26.0"
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 
+[tool.ruff]
+line-length = 120
+extend-exclude = ["src/migrations/clinic"]
 
-[tool.poetry.group.dev.dependencies]
-ruff = "^0.11.2"
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
 
+# Module boundaries. Run: PYTHONPATH=src uv run lint-imports
+[tool.importlinter]
+root_packages = ["shared", "tenants", "clinic", "speech"]
 
-[tool.poetry.group.build.dependencies]
-pyinstaller = "^6.12.0"
+[[tool.importlinter.contracts]]
+name = "Layers point inward inside every module"
+type = "layers"
+containers = ["shared", "tenants", "clinic", "speech"]
+layers = ["presentation", "infrastructure", "application", "(domain)"]
 
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+[[tool.importlinter.contracts]]
+name = "Shared kernel imports no module"
+type = "forbidden"
+source_modules = ["shared"]
+forbidden_modules = ["tenants", "clinic", "speech"]
 
-[tool.poetry.requires-plugins]
-poetry-plugin-export = ">=1.8"
+[[tool.importlinter.contracts]]
+name = "Modules never import another module's infrastructure"
+type = "forbidden"
+source_modules = ["clinic", "speech"]
+forbidden_modules = ["tenants.infrastructure"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Only the clinic module knows its tables"
+type = "forbidden"
+source_modules = ["tenants", "speech"]
+forbidden_modules = ["clinic.infrastructure"]
+allow_indirect_imports = true

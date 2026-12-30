@@ -1,7 +1,7 @@
 <template>
   <ItemDeleteModal url="/api/v1/med-records/{record_id}" :path="{record_id:$props.record.record_id}" resource="medical_records" :title="'Видалити запис за ' + data" @deleted="$emit('deleted')">
     <template #body>
-      <p class="font-semibold text-2xl">Ви впевнені що хочете видалити медичний запиз за  <span class="text-error-500">{{ data }}</span>?</p>
+      <p>Ви впевнені що хочете видалити медичний запис за <span class="font-semibold text-highlighted">{{ data }}</span>?</p>
     </template>
   </ItemDeleteModal>
 </template>
@@ -19,17 +19,6 @@ const props = defineProps({
   }
 })
 
-const data = computed(()=> new Date(props.record.examination_date).toLocaleString('uk-UA', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        }))
+const data = computed(() => formatDateTime(props.record.examination_date))
 
 </script>
-
-<style>
-
-</style>

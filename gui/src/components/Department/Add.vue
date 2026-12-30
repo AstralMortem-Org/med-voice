@@ -1,13 +1,13 @@
 <template>
-  <ItemAddModal title="Додати відділення" url="/api/v1/departments/" schema="PermissionCreate" :button="{label:'Додати відділення'}" resource="departments" @added="added">
+  <ItemAddModal title="Додати відділення" url="/api/v1/departments/" schema="DepartmentCreate" :button="{label:'Додати відділення'}" resource="departments" :required="['name']" @added="added">
     <template #form="{formState}">
-      <UFormField label="Назва">
+      <UFormField label="Назва" name="name" required>
         <UInput v-model="formState.name" class="w-full"/>
       </UFormField>
-      <UFormField label="Опис">
+      <UFormField label="Опис" name="description">
         <UTextarea v-model="formState.description" class="w-full"/>
       </UFormField>
-      <UFormField label="Контактний телефон">
+      <UFormField label="Контактний телефон" name="contact_phone">
         <UInput v-model="formState.contact_phone" class="w-full"/>
       </UFormField>
     </template>
@@ -23,7 +23,3 @@ const added = (row: components["schemas"]["DepartmentRead"]) => {
   emit('added', row)
 }
 </script>
-
-<style>
-
-</style>

@@ -1,141 +1,124 @@
-import { Channel, invoke } from "@tauri-apps/api/core"
-import RecordRTC from "recordrtc"
+import { useObjectUrl } from "@vueuse/core"
 
-interface TranscriptionFragment {
-  text: string,
-  start: number,
-  end: number
-}
+type TranscriptEvent =
+  | {type: 'ready'}
+  | {type: 'final' | 'partial', text: string}
+  | {type: 'error', message: string}
 
-const FILTER = ['[музика]', '[BLANK_AUDIO]']
-
-function isValidFragment(fragment: TranscriptionFragment): boolean {
-  return !FILTER.some(item => item.toLowerCase().trim() === fragment.text.toLowerCase().trim());
-}
-
-
-export const useAudioRecorder = () => {
+export const useAudioRecorder = (onPhrase: (text: string) => void) => {
   const toast = useToast()
-  const isRecording = useState('isRecording', ()=> false)
-  const onTranscript = new Channel<TranscriptionFragment>()
-  const fragments = useState("fragments", () => [] as Array<TranscriptionFragment>)
-  const audioBlob = useState("audioBlob", ()=> undefined)
-  const audioURL = ref<string>()
+  const serverUrl = useState<string>('url')
+  const token = useAuthToken()
+  const status = ref<'idle' | 'starting' | 'recording' | 'stopping'>('idle')
+  const partial = ref('')
+  const level = ref(0)
+  const seconds = ref(0)
+  const audioBlob = shallowRef<Blob>()
+  const audioURL = useObjectUrl(audioBlob)
 
-  let mediaRecorder: RecordRTC 
+  // Kept across stop/start, so the saved audio covers the whole text.
+  let recorded: Int16Array<ArrayBuffer>[] = []
+  let samples = 0
+  let stream: MediaStream | undefined
+  let context: AudioContext | undefined
+  let socket: WebSocket | undefined
 
-  onTranscript.onmessage = (fragment) => {
-    if(isValidFragment(fragment)){
-      fragments.value.push(fragment)
+  const fail = (title: string, error: unknown) => {
+    console.error(error)
+    toast.add({ title, description: String((error as Error)?.message ?? error), color: 'error', icon: 'i-lucide-circle-alert' })
+  }
+
+  const onTranscript = (event: TranscriptEvent) => {
+    partial.value = event.type === 'partial' ? event.text : ''
+    if(event.type === 'final' && event.text) onPhrase(event.text)
+  }
+
+  // Resolves when the server is ready for audio.
+  const connect = (language: string) => new Promise<void>((resolve, reject) => {
+    const ws = socket = new WebSocket(`${serverUrl.value.replace(/^http/, 'ws')}/api/v1/asr/stream`)
+    let message = "Втрачено з'єднання із сервером"
+    ws.onopen = () => ws.send(JSON.stringify({token: token.value, language}))
+    ws.onmessage = ({data}) => {
+      const event: TranscriptEvent = JSON.parse(data)
+      if(event.type === 'ready') resolve()
+      else if(event.type === 'error') message = event.message
+      else onTranscript(event)
+    }
+    ws.onclose = ({code}) => {
+      if(socket === ws) socket = undefined
+      if(status.value === 'starting') return reject(new Error(message))
+      if(code !== 1000) fail('Розпізнавання перервано, аудіо збережено до цього моменту', message)
+      finish()
+    }
+  })
+
+  const onAudio = ({data}: MessageEvent<Float32Array<ArrayBuffer>>) => {
+    const pcm = toInt16(data)
+    recorded.push(pcm)
+    samples += data.length
+    seconds.value = Math.floor(samples / SAMPLE_RATE)
+    level.value = Math.min(100, data.reduce((max, s) => Math.max(max, Math.abs(s)), 0) * 150)
+    socket?.send(pcm)
+  }
+
+  const releaseMicrophone = async () => {
+    const old = context
+    stream?.getTracks().forEach(track => track.stop())
+    stream = context = undefined
+    level.value = 0
+    await old?.close()
+  }
+
+  const startRecording = async (language: string) => {
+    if(status.value !== 'idle') return
+    status.value = 'starting'
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      })
+      context = new AudioContext({sampleRate: SAMPLE_RATE})
+      await context.audioWorklet.addModule('/pcm-worklet.js')
+      const worklet = new AudioWorkletNode(context, 'pcm-worklet', {numberOfOutputs: 0})
+      worklet.port.onmessage = onAudio
+
+      await connect(language)
+      context.createMediaStreamSource(stream).connect(worklet)
+      status.value = 'recording'
+    }catch(error){
+      await releaseMicrophone()
+      status.value = 'idle'
+      socket?.close()
+      const noMicrophone = ['NotAllowedError', 'NotFoundError', 'NotReadableError'].includes((error as Error)?.name) || !navigator.mediaDevices
+      fail(noMicrophone ? 'Немає доступу до мікрофона' : 'Не вдалося почати запис', error)
     }
   }
 
-  const isSuppoertWEBRTC = () => {
-    const hasWebRTC = !!(
-    window.RTCPeerConnection ||
-    window.webkitRTCPeerConnection ||
-    window.mozRTCPeerConnection
-    );
-  
-    const hasGetUserMedia = !!(
-      navigator.mediaDevices &&
-      navigator.mediaDevices.getUserMedia
-    );
-    
-    return hasWebRTC && hasGetUserMedia;
-  }
-
-  const checkWebRTC = () => {
-    if (!isSuppoertWEBRTC()) {
-      toast.add({
-        title: "WebRTC is not supported",
-        description: "Please use a modern browser that supports WebRTC.",
-        color: "error"
-      })
-      throw new Error("WebRTC is not supported")
-    }
-  }
-
-  const initRecorder = async () => {
-    checkWebRTC()
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-    mediaRecorder = new RecordRTC(stream, {
-      type: "audio",
-      mimeType: "audio/wav",
-      recorderType: RecordRTC.StereoAudioRecorder,
-      numberOfAudioChannels: 1,
-      timeSlice: 1000,
-      desiredSampRate: 16000,
-      bufferSize: 4096,
-      audioBitsPerSecond: 128000,
-      ondataavailable: async (blob) => {
-        const audioBuffer = await blob.arrayBuffer()
-        const audioContext = new AudioContext({sampleRate: 16000})
-        const audioData = await audioContext.decodeAudioData(audioBuffer)
-        const chunk = new Float32Array(audioData.getChannelData(0))
-        invoke("process_chunk", {chunk: Array.from(chunk)}).catch((error) => {
-          useToast().add({
-            title: "Error while processing chunk",
-            description: error.toString(),
-            color: "error"
-          })
-        })
-      }
-    })
-
-    console.log('Recorder inited')
-  }
-
-  const startRecording = async () => {
-    if(!mediaRecorder){
-      toast.add({
-        title: "Audio recorder not initialized",
-        color: 'error'
-      })
-    }else{
-      invoke("start_transcription", {onTranscript})
-      .then(()=>{
-        mediaRecorder.startRecording()
-        isRecording.value = true
-      })
-      .catch((error) => {
-        toast.add({
-          title: "Error while starting transcription",
-          description: error.toString(),
-          color: "error"
-        })
-      })
-    }
-    
-  }
-
+  // The server closes the connection once the last words are transcribed.
   const stopRecording = async () => {
-    if(isRecording){
-      mediaRecorder.stopRecording(function () {
-        const blob = mediaRecorder.getBlob()
-        audioBlob.value = blob
-        audioURL.value = mediaRecorder.toURL()
-      })
-      invoke('stop_transcription').then(()=>{
-        isRecording.value = false
-      }).catch(error =>{
-        isRecording.value = false
-        toast.add({
-          title: 'Error when stop recording',
-          description: error.toString(),
-          color: 'error'
-        })
-      })
-    }
+    if(status.value !== 'recording') return
+    status.value = 'stopping'
+    await releaseMicrophone()
+    if(socket) socket.send('stop')
+    else await finish()
   }
-  
+
+  const finish = async () => {
+    await releaseMicrophone()
+    audioBlob.value = encodeWav(recorded)
+    partial.value = ''
+    status.value = 'idle'
+  }
+
   const resetRecorder = () => {
-    audioBlob.value = undefined as Blob | undefined
-    audioURL.value = undefined as string | undefined
-    fragments.value = []
+    recorded = []
+    samples = seconds.value = 0
+    audioBlob.value = undefined
   }
 
-  return {initRecorder, startRecording, stopRecording, resetRecorder, audioBlob, audioURL, isRecording, fragments}
+  onBeforeUnmount(() => {
+    releaseMicrophone()
+    socket?.close(1000)
+  })
 
+  return {startRecording, stopRecording, resetRecorder, audioBlob, audioURL, status, partial, level, seconds}
 }

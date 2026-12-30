@@ -1,9 +1,10 @@
 <script setup lang="ts">
-
+import { uk } from '@nuxt/ui/locale'
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="uk">
+    <NuxtLoadingIndicator color="var(--ui-primary)" />
     <NuxtLayout>
       <NuxtPage/>
     </NuxtLayout>

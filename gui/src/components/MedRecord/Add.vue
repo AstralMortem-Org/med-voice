@@ -1,17 +1,17 @@
 <template>
-  <ItemAddModal title="Додати медичний запис" url="/api/v1/med-records/" schema="MedRecordCreate" resource="medical_records" :button="{label:'Додати мед запис'}" @added="added">
+  <ItemAddModal title="Додати медичний запис" url="/api/v1/med-records/" schema="MedRecordCreate" resource="medical_records" :required="['patient_id', 'doctor_id', 'department_id', 'examination_date']" :button="{label:'Новий запис'}" @added="added">
     <template #form="{formState}">
-      <UFormField label="Пацієнт" name="patient_id">
+      <UFormField label="Пацієнт" required name="patient_id">
           <PatientPicker v-model="formState.patient_id" class="w-full"/>
       </UFormField>
-      <UFormField label="Лікар" name="doctor_id">
+      <UFormField label="Лікар" required name="doctor_id">
         <DoctorPicker v-model="formState.doctor_id" class="w-full"/>
       </UFormField>
-      <UFormField label="Відділення" name="department_id">
-          <DepartmentPicker v-model="formState.department_id" class="w-full"/>
+      <UFormField label="Відділення" required name="department_id">
+          <DepartmentPicker v-model="formState.department_id" own/>
       </UFormField>
-      <UFormField label="Дата прийому" name="examination_date">
-          <UIDateTimePicker v-model="formState.examination_date" class="w-full"/>          
+      <UFormField label="Дата прийому" required name="examination_date">
+          <UIDatePicker v-model="formState.examination_date" time/>
       </UFormField>
     </template>
   </ItemAddModal>
@@ -30,7 +30,3 @@ const added = (row: components["schemas"]["MedRecordDetailRead"]) => {
 
 
 </script>
-
-<style>
-
-</style>

@@ -1,5 +1,5 @@
 <template>
-  <ULink class="hover:bg-gray-700/20 rounded-lg py-2 pr-2 cursor-pointer w-fit " :to="`/departments/${$props.department.department_id}`">{{ $props.department.name }}</ULink>
+  <ULink class="w-fit hover:underline text-default" :to="`/departments/${$props.department.department_id}`">{{ $props.department.name }}</ULink>
 </template>
 
 <script lang="ts" setup>
@@ -13,7 +13,3 @@ defineProps({
   }
 })
 </script>
-
-<style>
-
-</style>

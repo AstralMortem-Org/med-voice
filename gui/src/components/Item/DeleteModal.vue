@@ -6,16 +6,15 @@
 
     <template #body>
       <slot name="body">
-        <p v-if="typeof props.descriptions === 'string'">{{ props.descriptions }}</p>
-        <component :is="props.descriptions" v-else-if="props.descriptions === 'object'" />
+        <p>{{ props.descriptions }}</p>
       </slot>
     </template>
 
     <template #footer>
       <slot name="footer">
-        <div class="flex flex-row justify-start items-center gap-2">
-          <UButton  label="Видалити" class="cursor-pointer" color="error" @click="submitDelete"/>
-          <UButton variant="subtle" class="cursor-pointer" color="warning" label="Закрити" @click="open = false"/>
+        <div class="flex justify-end gap-2 w-full">
+          <UButton variant="outline" color="neutral" label="Скасувати" @click="open = false"/>
+          <UButton label="Видалити" color="error" :loading="isDeleting" @click="submitDelete"/>
         </div>
       </slot>
     </template>
@@ -29,10 +28,10 @@ import type { ButtonProps } from '@nuxt/ui';
 import type { PropType } from 'vue';
 
 const defaultButton = {
-  leadingIcon: 'i-heroicons-trash',
-  variant: 'outline',
+  icon: 'i-lucide-trash-2',
+  variant: 'ghost',
   color: 'error',
-  class: 'cursor-pointer rounded-full'
+  'aria-label': 'Видалити'
 } as ButtonProps
 
 const props = defineProps({
@@ -41,7 +40,7 @@ const props = defineProps({
     required: true
   },
   descriptions: {
-    type: String || {} as VNode,
+    type: String,
     default: undefined
   },
   button: {
@@ -78,8 +77,11 @@ watch(open, (newVal) =>{
 
 const authStore = useAuthStore()
 const {$backend} = useNuxtApp()
+const isDeleting = ref(false)
+const changed = useItemsChanged()
 
 const submitDelete = async () => {
+  isDeleting.value = true
   try{
     const response = await $backend(props.url as P, {
       method: 'DELETE',
@@ -87,16 +89,15 @@ const submitDelete = async () => {
       query: props.query,
       
       cache: 'no-cache',
-    })
-    emit('deleted', response)
+    } as never)
     open.value = false
+    changed.emit(null)
+    emit('deleted', response)
   }catch(error){
     backendError(error)
+  }finally{
+    isDeleting.value = false
   }
 }
 
 </script>
-
-<style>
-
-</style>

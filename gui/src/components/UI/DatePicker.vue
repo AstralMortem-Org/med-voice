@@ -1,38 +1,33 @@
 <script setup lang="ts">
-import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date'
-import { computed } from 'vue'
+import { parseDate, parseDateTime, type DateValue } from '@internationalized/date'
 
-const df = new DateFormatter('uk-UA', {
-  dateStyle: "short"
+const props = defineProps<{time?: boolean}>()
+
+// "2026-12-29", or with `time` "2026-12-29T09:30:00" in local time, exactly as the server stores it.
+const model = defineModel<string>()
+
+const value = computed({
+  get: () => model.value ? (props.time ? parseDateTime(model.value) : parseDate(model.value)) : undefined,
+  set: (date) => { model.value = date?.toString() }
 })
 
-const model = defineModel<string>({ default: new Date().toISOString().split('T')[0] })
-
-const modelValue = computed({
-  get() {
-    if(model.value){
-      const [year, month, day] = model.value.split('-').map(Number)
-      return new CalendarDate(year, month, day)
-    }
-    return null
-  },
-  set(value) {
-    if(value){
-      model.value = value.toString() 
-    }
-     // CalendarDate automatically formats to "YYYY-MM-DD"
+const pickDay = (date: DateValue | undefined) => {
+  if(date){
+    const {year, month, day} = date
+    value.value = (value.value?.set({year, month, day}) ?? date) as typeof value.value
   }
-})
+}
 </script>
 
 <template>
-  <UPopover>
-    <UButton color="neutral" variant="subtle" icon="i-lucide-calendar">
-      {{ modelValue ? df.format(modelValue.toDate(getLocalTimeZone())) : 'Select a date' }}
-    </UButton>
-
-    <template #content>
-      <UCalendar v-model="modelValue" class="p-2" />
+  <UInputDate :model-value="value as never" :granularity="time ? 'minute' : 'day'" :hour-cycle="24" class="w-full" @update:model-value="value = $event as typeof value">
+    <template #trailing>
+      <UPopover>
+        <UButton color="neutral" variant="link" size="sm" icon="i-lucide-calendar" aria-label="Вибрати в календарі" class="px-0"/>
+        <template #content>
+          <UCalendar :model-value="value as never" class="p-2" @update:model-value="pickDay($event as DateValue)"/>
+        </template>
+      </UPopover>
     </template>
-  </UPopover>
+  </UInputDate>
 </template>

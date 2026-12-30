@@ -1,7 +1,7 @@
 <template>
   <ItemDeleteModal url="/api/v1/departments/{department_id}" :path="{department_id:$props.department.department_id}" :title="'Видалити відділення ' + $props.department.name" resource="departments" @deleted="$emit('deleted')">
     <template #body>
-      <p class="font-semibold text-2xl">Ви впевнені що хочете видалити відділення <span class="text-error-500">{{ $props.department.name }}</span>?</p>
+      <p>Ви впевнені що хочете видалити відділення <span class="font-semibold text-highlighted">{{ $props.department.name }}</span>?</p>
     </template>
   </ItemDeleteModal>
 </template>
@@ -21,7 +21,3 @@ defineProps({
 
 
 </script>
-
-<style>
-
-</style>

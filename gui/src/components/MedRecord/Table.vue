@@ -4,7 +4,7 @@
       <MedRecordAdd/>
     </template>
     <template #actions-cell="{row, refresh}">
-      <div class="flex flex-row justify-center items-center gap-2">
+      <div class="flex flex-row justify-end items-center">
         <MedRecordUpdate :record="row.original" @updated="refresh"/>
         <MedRecordDelete :record="row.original" @deleted="refresh"/>
       </div>
@@ -43,16 +43,7 @@ const columns = ref<TableColumn<components["schemas"]["MedRecordRead"]>[]>([
   {
     header: 'Дата',
     accessorKey: 'examination_date',
-    cell: ({ row }) => {
-        return new Date(row.getValue('examination_date')).toLocaleString('uk-UA', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        })
-      }
+    cell: ({ row }) => formatDateTime(row.getValue('examination_date'))
   },{
     header: 'Відділення',
     accessorKey: 'department',
@@ -88,7 +79,3 @@ const onSelect = (row: components["schemas"]["MedRecordRead"]) => {
 }
 
 </script>
-
-<style>
-
-</style>

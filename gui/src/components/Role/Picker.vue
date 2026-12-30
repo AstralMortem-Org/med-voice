@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-const model = defineModel<number>({default: null})
+const model = defineModel<number>()
 
 const {data, status, error} = await useBackend('/api/v1/roles/',{
   query:{
@@ -21,5 +21,5 @@ watch(error, ()=>{
 
 
 <template>
-<USelectMenu v-model="model" :items="data?.items" :loading="status === 'pending'" value-key="role_id" label-key="name" placeholder="Роль" />
+<USelectMenu v-model="model" :items="data?.items" :loading="status === 'pending'" value-key="role_id" label-key="name" placeholder="Виберіть роль" class="w-full"/>
 </template>

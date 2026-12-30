@@ -1,18 +1,133 @@
-version: '3.6'
+# MedVoice server for all clinics. Setup: README.md
+
+include:
+  - docker-compose.langfuse.yaml
 
 services:
 
   database:
-    image: postgres:16
+    build: database
+    image: medvoice-database
     container_name: medvoice_db
-    ports:
-      - "5432:5432"
+    restart: unless-stopped
+    # Not published: only the backend can reach it.
     environment:
       - POSTGRES_DB=medvoice
       - POSTGRES_USER=medvoice
-      - POSTGRES_PASSWORD=medvoice
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?run ./setup-env.sh}
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - database:/data/db
+      # The key that opens the database. DATABASE_KEYS can be a folder on another disk.
+      - ${DATABASE_KEYS:-database_keys}:/keys
+    healthcheck:
+      test: pg_isready -U medvoice
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: backend
+    image: medvoice-backend
+    command: migrate
+    environment: &environment
+      BASE_DOMAIN: ${BASE_DOMAIN:?run ./setup-env.sh}
+      DATABASE_URL: postgresql+asyncpg://medvoice:${POSTGRES_PASSWORD}@database:5432/medvoice
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?run ./setup-env.sh}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?run ./setup-env.sh}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      WHISPER_WORKERS: ${WHISPER_WORKERS:-0}
+      WHISPER_THREADS: ${WHISPER_THREADS:-0}
+      CLOUD_ASR_URL: ${CLOUD_ASR_URL:-}
+      CLOUD_ASR_API_KEY: ${CLOUD_ASR_API_KEY:-}
+      CLOUD_ASR_MODEL: ${CLOUD_ASR_MODEL:-gpt-4o-transcribe}
+      CLOUD_ASR_PRICE_PER_MINUTE: ${CLOUD_ASR_PRICE_PER_MINUTE:-0.006}
+      LANGFUSE_URL: ${LANGFUSE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      TZ: ${TZ:-Europe/Kyiv}
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backend:
+    image: medvoice-backend
+    pull_policy: never
+    restart: unless-stopped
+    # Not published: it trusts the client address that the web server reports.
+    environment: *environment
+    # Uploads pass through here before they are encrypted: memory, not disk.
+    tmpfs: /tmp
+    volumes:
+      - data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # The website, HTTPS certificates and the only entrance from the internet.
+  web:
+    build: gui
+    image: medvoice-web
+    restart: unless-stopped
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - certificates:/data
+    depends_on:
+      - backend
+
+  # Encrypted copies of the database and recordings: at every start and every night.
+  backup:
+    build: backup
+    image: medvoice-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: database
+      PGUSER: medvoice
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: medvoice
+      RESTIC_PASSWORD: ${BACKUP_PASSWORD:?run ./setup-env.sh}
+      RESTIC_REPOSITORY: ${BACKUP_REPOSITORY:-/backups}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
+      TZ: ${TZ:-Europe/Kyiv}
+    volumes:
+      - data:/data
+      - backups:/backups
+    depends_on:
+      database:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ollama list
+      interval: 5s
+      retries: 20
+
+  # Downloads the summary model on the first start.
+  ollama-model:
+    image: ollama/ollama
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
 
 volumes:
-  db_data:
+  database:
+  database_keys:
+  backups:
+  data:
+  certificates:
+  ollama:
