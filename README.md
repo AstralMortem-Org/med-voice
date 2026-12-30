@@ -44,13 +44,15 @@ docker compose up -d --build
 
 ### Розгортання через AutoDeploy
 
-[`autodeploy.yaml`](autodeploy.yaml) описує те саме для AutoDeploy, зі спільними PostgreSQL та Redis сервера: замініть у ньому `med-voice.com` на свій домен і створіть проєкт через **New project > GitHub**. Доступ до панелі, на сервері:
+[`autodeploy.yaml`](autodeploy.yaml) описує те саме для AutoDeploy, зі спільними PostgreSQL та Redis сервера: замініть у ньому `vladyslavchaliuk.pp.ua` на свій домен і створіть проєкт через **New project > GitHub**. Доступ до панелі, на сервері:
 
 ```bash
 docker exec -it $(docker ps -qf label=autodeploy.app=backend) python -m cli create-operator you@example.com
 ```
 
 - **Адресу кожної нової клініки** додайте також в AutoDeploy: застосунок `web` > **Domains**. Без цього її сайт не відкриється.
+- **Спостереження.** Логи, трасування, помилки й метрики бекенда та дашборд **Overview** з'являються самі, якщо на сервері працює observability stack. Тексту, аудіо та пошукових запитів там немає. Дашборд і правило сповіщення створює лише адміністратор AutoDeploy.
+- **Cloudflare.** Режим SSL — **Full**. Безкоштовний план приймає файли до 100 МБ (близько 50 хвилин запису), а підсумок, який не почався за 100 секунд, обриває.
 - Завдання `backup` щоночі робить зашифровану копію бази. Аудіозаписи копіює лише сам AutoDeploy, разом з усіма томами.
 - **Спільна база не зашифрована на диску** (pg_tde є лише в Docker Compose), копії AutoDeploy теж: зашифруйте диск сервера й увімкніть шифрування в S3. Аудіозаписи зашифровані завжди.
 

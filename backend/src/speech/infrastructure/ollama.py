@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import AsyncIterator
 
 import httpx
@@ -52,4 +53,5 @@ class OllamaSummarizer(ISummarizer):
                         used.output = part.get("eval_count", 0)
                         yield part["response"]
         except httpx.HTTPError as e:
+            logging.getLogger("uvicorn.error").error("Ollama failed: %r", e)
             raise Unavailable(msg="Сервіс підсумовування (Ollama) недоступний") from e

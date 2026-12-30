@@ -34,7 +34,12 @@ def timestamps() -> tuple[Column, Column]:
 @lru_cache
 def get_engine() -> AsyncEngine:
     config = get_config()
-    return create_async_engine(config.DATABASE_URL, echo=config.DEBUG, pool_pre_ping=True)
+    return create_async_engine(
+        config.DATABASE_URL,
+        echo=config.DEBUG,
+        hide_parameters=not config.DEBUG,  # errors end up in logs, and the values are patient data
+        pool_pre_ping=True,
+    )
 
 
 class SAUnitOfWork(IUnitOfWork):

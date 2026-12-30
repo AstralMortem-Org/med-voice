@@ -40,6 +40,9 @@ class Config(BaseSettings):
     OLLAMA_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2"
 
+    # Prometheus metrics, on a port of their own that is not public; 0 switches them off.
+    METRICS_PORT: int = 0
+
     # Requests and costs of every clinic; without an address nothing is recorded.
     LANGFUSE_URL: str = ""
     LANGFUSE_PUBLIC_KEY: str = ""

@@ -5,11 +5,13 @@ from enum import StrEnum
 from fastapi import APIRouter, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from shared.application.exceptions import ApplicationError, ApplicationErrorCode
 from shared.domain.exceptions import DomainError, DomainErrorCode
 from shared.infrastructure.config import get_config
 from shared.infrastructure.db import get_engine
+from shared.infrastructure.observability import configure_tracing
 
 ERROR_STATUS: dict[StrEnum, int] = {
     ApplicationErrorCode.APPLICATION_ERROR: status.HTTP_400_BAD_REQUEST,
@@ -78,4 +80,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"]
     )
+    # A summary takes a minute on purpose and would look like a slow server; its failures are logged.
+    Instrumentator(excluded_handlers=["/api/v1/asr/summary"]).instrument(app)
+    configure_tracing(app, get_engine())
     return app

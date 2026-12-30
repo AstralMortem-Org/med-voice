@@ -9,6 +9,8 @@ header {
 
 @backend path /api/* /media/*
 handle @backend {
+	# Medical data: no copies in a CDN or on a shared computer.
+	header Cache-Control "private, no-store"
 	reverse_proxy backend:8000
 }
 handle {

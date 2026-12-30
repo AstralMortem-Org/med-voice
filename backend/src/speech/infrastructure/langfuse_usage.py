@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 import httpx
 from langfuse import Langfuse, propagate_attributes
+from opentelemetry.sdk.trace import TracerProvider
 
 from shared.application.exceptions import Unavailable
 from shared.infrastructure.config import Config
@@ -19,7 +20,14 @@ class LangfuseUsage(IUsage):
         self._auth = (config.LANGFUSE_PUBLIC_KEY, config.LANGFUSE_SECRET_KEY.get_secret_value())
         # Sends in the background: a slow or stopped Langfuse does not delay doctors.
         self._client = (
-            Langfuse(public_key=self._auth[0], secret_key=self._auth[1], base_url=self._url) if self._url else None
+            Langfuse(
+                public_key=self._auth[0],
+                secret_key=self._auth[1],
+                base_url=self._url,
+                tracer_provider=TracerProvider(),  # its own, so that traces of requests never go to Langfuse
+            )
+            if self._url
+            else None
         )
 
     @property

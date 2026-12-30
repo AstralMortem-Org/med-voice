@@ -5,6 +5,7 @@ from typing import Annotated
 
 import typer
 import uvicorn
+from prometheus_client import start_http_server
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
@@ -17,6 +18,7 @@ from shared.application.exceptions import ApplicationError
 from shared.domain.exceptions import DomainError
 from shared.infrastructure.config import get_config
 from shared.infrastructure.migrate import upgrade
+from shared.infrastructure.observability import configure_errors, configure_logging
 from tenants.application.handlers import AdoptClinicCommand, AdoptClinicCommandHandler
 from tenants.application.operators import SaveOperatorCommand, SaveOperatorCommandHandler
 from tenants.domain.entities import TenantSlug
@@ -28,8 +30,16 @@ app = typer.Typer()
 
 @app.command()
 def runserver(host: str = "0.0.0.0", port: int = 8000) -> None:
+    config = get_config()
+    configure_errors()
+    if config.METRICS_PORT:
+        start_http_server(config.METRICS_PORT)
+    options = {}
+    if not config.DEBUG:
+        configure_logging()
+        options["log_config"] = None  # uvicorn would replace it with its own
     # One worker: see WhisperEngine. Only the web server can connect, so its X-Forwarded-For is trusted.
-    uvicorn.run("main:app", host=host, port=port, workers=1, forwarded_allow_ips="*")
+    uvicorn.run("main:app", host=host, port=port, workers=1, forwarded_allow_ips="*", **options)
 
 
 async def _migrate() -> None:

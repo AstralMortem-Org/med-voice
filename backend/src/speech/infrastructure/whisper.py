@@ -13,6 +13,7 @@ import httpx
 import numpy as np
 from faster_whisper import WhisperModel
 from huggingface_hub import snapshot_download
+from prometheus_client import Histogram
 
 from shared.application.exceptions import Unavailable
 from shared.infrastructure.config import Config
@@ -21,6 +22,12 @@ from speech.application.ports import ISpeechEngine, SpeechModel
 
 SAMPLE_RATE = 16_000
 logger = logging.getLogger("uvicorn.error")
+PHRASE_SECONDS = Histogram(
+    "medvoice_phrase_seconds",
+    "Recognition of one phrase, with the wait for a free worker",
+    ["model"],
+    buckets=(0.25, 0.5, 1, 2, 4, 8, 15, 30, 60),
+)
 
 # name: (label, description, repository, size in bytes)
 MODELS = {
@@ -212,13 +219,14 @@ class WhisperEngine(ISpeechEngine):
     async def transcribe(
         self, model: str, audio: np.ndarray, language: str, context: str = "", preview: bool = False
     ) -> str:
-        if model == CLOUD:
-            text = await self._transcribe_in_cloud(audio, language)
-        else:
-            await self._ensure_loaded(model)
-            async with self._free:
-                run = partial(self._loaded[model].text, audio, language, context, 1 if preview else 5)
-                text = await asyncio.to_thread(run)
+        with PHRASE_SECONDS.labels(model).time():
+            if model == CLOUD:
+                text = await self._transcribe_in_cloud(audio, language)
+            else:
+                await self._ensure_loaded(model)
+                async with self._free:
+                    run = partial(self._loaded[model].text, audio, language, context, 1 if preview else 5)
+                    text = await asyncio.to_thread(run)
         return "" if is_annotation(text) else text
 
     async def _transcribe_in_cloud(self, audio: np.ndarray, language: str) -> str:

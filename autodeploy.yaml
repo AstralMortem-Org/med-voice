@@ -1,9 +1,10 @@
 # MedVoice on AutoDeploy. On a plain server use docker-compose.yaml instead, see README.md.
 #
-# - Change med-voice.com below (3 places). DNS: A records for the domain and *.domain.
-# - Every new clinic also needs its address (clinic.med-voice.com) added in AutoDeploy: web > Domains.
-# - Secrets: `openssl rand -hex 32` for each, but LANGFUSE_PUBLIC_KEY starts with pk-lf- and
-#   LANGFUSE_SECRET_KEY with sk-lf-. KEEP COPIES of RESTIC_PASSWORD and DATA_ENCRYPTION_KEY elsewhere:
+# - Change vladyslavchaliuk.pp.ua below (3 places). DNS: A records for the domain and *.domain.
+# - Cloudflare: SSL mode Full. Its free certificate covers clinic.domain, but not clinic.app.domain.
+# - Every new clinic also needs its address (clinic.vladyslavchaliuk.pp.ua) added in AutoDeploy: web > Domains.
+# - Secrets: press Generate for each, then put pk-lf- in front of LANGFUSE_PUBLIC_KEY and sk-lf- in
+#   front of LANGFUSE_SECRET_KEY. KEEP COPIES of RESTIC_PASSWORD and DATA_ENCRYPTION_KEY elsewhere:
 #   without them backups and recordings cannot be opened.
 # - Applications without a `port` are internal on purpose: a port would give them a public address.
 
@@ -23,7 +24,7 @@ applications:
     port: 80
     health_path: /
     memory_mb: 256
-    domains: [med-voice.com, admin.med-voice.com]
+    domains: [vladyslavchaliuk.pp.ua, admin.vladyslavchaliuk.pp.ua]
 
   backend:
     build_context: backend
@@ -38,6 +39,7 @@ applications:
     port: 8000
     health_path: /api/health
     health_timeout: 300
+    metrics_port: 9000 # not the public port
     memory_mb: 6144
     cpus: 4
     strategy: recreate
@@ -46,13 +48,14 @@ applications:
     services:
       - { name: db, scheme: postgresql+asyncpg }
     variables:
-      BASE_DOMAIN: med-voice.com
+      BASE_DOMAIN: vladyslavchaliuk.pp.ua
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: llama3.2
       # Together as many as `cpus`: automatic values would count all processors of the server.
       WHISPER_WORKERS: 2
       WHISPER_THREADS: 2
       LANGFUSE_URL: http://langfuse-web:3000
+      METRICS_PORT: 9000
       TZ: Europe/Kyiv
       # Optional cloud speech recognition, see .env.example. Add CLOUD_ASR_API_KEY to the secrets.
       # CLOUD_ASR_URL: https://api.openai.com/v1
@@ -172,3 +175,42 @@ applications:
     volumes:
       - { name: storage, path: /data }
     secrets: [LANGFUSE_INTERNAL_KEY]
+
+# Logs, traces and errors need nothing here. AutoDeploy's own rules already watch failed and slow requests.
+dashboards:
+  Overview:
+    variables:
+      - { name: env, title: Environment, field: env, selector: 'up{service="$project-backend"}' }
+    panels:
+      - title: Requests per second
+        queries:
+          - expression: sum by (status) (rate(http_requests_total{service="$project-backend", env=~"$env"}[$__rate_interval]))
+            label: "{{status}}"
+      - title: 95% of requests are faster than
+        queries:
+          - expression: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_highr_seconds_bucket{service="$project-backend", env=~"$env"}[$__rate_interval])))
+            label: p95
+            unit: seconds
+      - title: Phrases recognized per second
+        queries:
+          - expression: sum by (model) (rate(medvoice_phrase_seconds_count{service="$project-backend", env=~"$env"}[$__rate_interval]))
+            label: "{{model}}"
+      - title: 95% of phrases are recognized within
+        queries:
+          - expression: histogram_quantile(0.95, sum by (model, le) (rate(medvoice_phrase_seconds_bucket{service="$project-backend", env=~"$env"}[$__rate_interval])))
+            label: "{{model}}"
+            unit: seconds
+      - title: Errors in the logs
+        kind: logs
+        source: loki
+        width: 12
+        queries:
+          - expression: '{service=~"$project-.+", env=~"$env", level=~"error|critical"}'
+
+alerts:
+  Slow speech recognition:
+    expression: histogram_quantile(0.95, sum by (env, le) (rate(medvoice_phrase_seconds_bucket{service="$project-backend"}[5m])))
+    threshold: 10
+    minutes: 10
+    unit: seconds
+    description: Doctors wait for the text. Raise cpus and WHISPER_WORKERS, or choose a smaller model in the admin panel.

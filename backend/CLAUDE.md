@@ -4,7 +4,11 @@ Domain-first clean architecture + CQRS, as in the skills in `.claude/skills` (`c
 
 - `src/shared`: kernel. `src/tenants`: clinics and registration. `src/clinic`: staff, roles, patients, records, files. `src/speech`: transcription, summaries and usage (Langfuse). `main.py` and `cli.py` compose them.
 - Handlers of one aggregate share a file. Entities are plain dataclasses mapped imperatively in `infrastructure/orm.py`; ids are plain `uuid`/`int`; handlers return entities and response schemas read them.
-- No Redis, Celery, S3 or observability stack. Langfuse gets counters only: never send it text, audio or names.
+- No Redis, Celery or S3. Langfuse gets counters only: never send it text, audio or names.
+
+## Observability
+
+`shared/infrastructure/observability.py`: JSON logs, traces and errors for AutoDeploy, on when it sets `OTEL_*` and `SENTRY_DSN`; metrics on `METRICS_PORT`. Plain `logging`, no structlog. No patient data in log messages, metric labels or span attributes: ids and counts only.
 
 ## Tenant isolation
 
