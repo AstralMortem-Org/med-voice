@@ -1,0 +1,11 @@
+# Behind a proxy that does HTTPS, such as Traefik of AutoDeploy.
+{
+	servers {
+		# Without this the backend sees every visitor with the address of the proxy.
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	import site.caddy
+}

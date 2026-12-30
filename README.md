@@ -42,6 +42,18 @@ docker compose run --rm --build backup restore   # лише в порожню с
 docker compose up -d --build
 ```
 
+### Розгортання через AutoDeploy
+
+[`autodeploy.yaml`](autodeploy.yaml) описує все те саме для AutoDeploy: замініть у ньому `med-voice.com` на свій домен і створіть проєкт через **New project > GitHub**. Доступ до панелі, на сервері:
+
+```bash
+docker exec -it $(docker ps -qf label=autodeploy.app=backend) python -m cli create-operator you@example.com
+```
+
+- **Адресу кожної нової клініки** додайте також в AutoDeploy: застосунок `web` > **Domains**. Без цього її сайт не відкриється.
+- Завдання `backup` щоночі робить зашифровану копію бази. Аудіозаписи копіює лише сам AutoDeploy, разом з усіма томами.
+- **Копії AutoDeploy містять і базу, і ключ до неї**, тож зберігайте їх як паролі й увімкніть шифрування в S3.
+
 ### Перехід зі старої версії (одна клініка)
 
 ```bash
